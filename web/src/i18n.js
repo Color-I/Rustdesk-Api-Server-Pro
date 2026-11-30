@@ -1,0 +1,171 @@
+import { createI18n } from 'vue-i18n'
+
+const saved = localStorage.getItem('raspro_lang') || 'zh-CN'
+
+export const messages = {
+  'zh-CN': {
+    common: {
+      confirm: '确认', cancel: '取消', search: '搜索', keyword: '关键词',
+      create: '新建', edit: '编辑', delete: '删除', save: '保存',
+      actions: '操作', loading: '加载中……', logout: '退出登录',
+      resetPwd: '重置密码', status: '状态', createdAt: '创建时间', note: '备注',
+      total: '共 {n} 条', success: '操作成功', failed: '操作失败'
+    },
+    status: { enabled: '正常', disabled: '已禁用', online: '在线', offline: '离线' },
+    nav: {
+      dashboard: '仪表盘', users: '用户管理', peers: '设备管理',
+      auditConn: '连接审计', auditFile: '文件审计', loginLogs: '登录日志',
+      settings: '服务器设置', addressBooks: '共享地址簿', deviceGroups: '设备分组'
+    },
+    ab: {
+      title: '共享地址簿', name: '名称', owner: '归属用户', count: '-',
+      newCol: '新建集合', colName: '集合名称', user: '用户 ID',
+      delCol: '确定删除集合「{name}」吗？其中的条目与共享规则将一并删除。',
+      rules: '共享规则', newRule: '添加规则', targetUser: '授权给（用户 ID）',
+      ruleLevel: '权限', rule1: '只读', rule2: '读写', rule3: '完全控制',
+      delRule: '确定移除该授权吗？'
+    },
+    groups: {
+      title: '设备分组', name: '分组名', count: '设备数',
+      newName: '新建分组', groupName: '分组名称',
+      delGroup: '确定删除分组「{name}」吗？组内设备将变为未分组。',
+      assign: '分组', noGroup: '未分组'
+    },
+    login: { title: '登录管理后台', username: '用户名', password: '密码', submit: '登录', error: '用户名或密码错误' },
+    setup: {
+      title: '欢迎使用 Rustdesk Api Server Pro',
+      subtitle: '首次使用，请创建管理员账户',
+      username: '管理员用户名',
+      password: '管理员密码（至少 6 位）',
+      confirmPwd: '再次输入密码',
+      submit: '初始化系统',
+      mismatch: '两次输入的密码不一致',
+      usernameTip: '至少 2 个字符',
+      done: '初始化完成，正在进入系统……'
+    },
+    dash: {
+      users: '用户数', peers: '设备总数', online: '在线设备', todayConns: '今日连接审计',
+      todayLogins: '今日登录', version: '服务版本', serverInfo: '服务器配置',
+      idServer: 'ID 服务器', relayServer: '中继服务器', apiServer: 'API 服务器', key: '公钥'
+    },
+    users: {
+      title: '用户管理', username: '用户名', email: '邮箱', isAdmin: '管理员',
+      newTitle: '新建用户', pwdTip: '密码至少 6 位，留空表示不修改',
+      delConfirm: '确定删除用户 {name} 吗？其登录令牌将一并吊销。',
+      cannotDelSelf: '不能删除当前登录账户'
+    },
+    peers: {
+      title: '设备管理', peerId: '设备 ID', hostname: '主机名', os: '系统',
+      username: '系统用户', version: '客户端版本', owner: '归属用户',
+      lastOnline: '最后在线', ip: 'IP', delConfirm: '确定删除设备 {id} 吗？'
+    },
+    audit: {
+      connTitle: '连接审计', fileTitle: '文件审计',
+      peerId: '被控设备', fromPeer: '发起方', fromName: '发起方名称', ip: 'IP',
+      connId: '连接 ID', sessionId: '会话 ID', closeTime: '结束时间', path: '路径', num: '文件数'
+    },
+    logs: { title: '登录日志', user: '用户', ip: 'IP', platform: '平台', deviceId: '设备 ID', time: '时间' },
+    settings: {
+      title: '服务器设置', saveTip: '保存后立即生效（客户端配置下发接口同步更新）',
+      saved: '已保存',
+      retention: '日志保留天数（0 = 永久保留，自动清理每小时执行）',
+      registration: '开放自助注册（需要邮件）',
+      smtpTitle: 'SMTP 邮件设置', smtpHost: 'SMTP 主机', smtpPort: '端口（465=SSL）',
+      smtpUser: '账号', smtpPass: '密码/授权码', smtpFrom: '发件人',
+      passKept: '已保存，留空或保持掩码表示不修改', passEmpty: '未设置',
+      testMail: '发送测试邮件', testTo: '收件邮箱', mailSent: '测试邮件已发送'
+    },
+    auto: { refresh: '自动刷新（30 秒）' },
+    lang: 'English'
+  },
+  en: {
+    common: {
+      confirm: 'Confirm', cancel: 'Cancel', search: 'Search', keyword: 'Keyword',
+      create: 'Create', edit: 'Edit', delete: 'Delete', save: 'Save',
+      actions: 'Actions', loading: 'Loading…', logout: 'Sign out',
+      resetPwd: 'Reset password', status: 'Status', createdAt: 'Created at', note: 'Note',
+      total: '{n} records', success: 'Success', failed: 'Failed'
+    },
+    status: { enabled: 'Enabled', disabled: 'Disabled', online: 'Online', offline: 'Offline' },
+    nav: {
+      dashboard: 'Dashboard', users: 'Users', peers: 'Devices',
+      auditConn: 'Connection Audit', auditFile: 'File Audit', loginLogs: 'Login Logs',
+      settings: 'Server Settings', addressBooks: 'Shared Address Books', deviceGroups: 'Device Groups'
+    },
+    ab: {
+      title: 'Shared Address Books', name: 'Name', owner: 'Owner', count: '-',
+      newCol: 'New Collection', colName: 'Collection name', user: 'User ID',
+      delCol: 'Delete collection "{name}"? Its peers and share rules will be removed too.',
+      rules: 'Share Rules', newRule: 'Add Rule', targetUser: 'Grant to (user ID)',
+      ruleLevel: 'Permission', rule1: 'Read', rule2: 'Read/Write', rule3: 'Full Control',
+      delRule: 'Remove this rule?'
+    },
+    groups: {
+      title: 'Device Groups', name: 'Group', count: 'Devices',
+      newName: 'New Group', groupName: 'Group name',
+      delGroup: 'Delete group "{name}"? Devices will become ungrouped.',
+      assign: 'Assign', noGroup: 'Ungrouped'
+    },
+    login: { title: 'Sign in to Console', username: 'Username', password: 'Password', submit: 'Sign in', error: 'Incorrect username or password' },
+    setup: {
+      title: 'Welcome to Rustdesk Api Server Pro',
+      subtitle: 'First run — create an administrator account',
+      username: 'Admin username',
+      password: 'Admin password (min 6 chars)',
+      confirmPwd: 'Confirm password',
+      submit: 'Initialize',
+      mismatch: 'Passwords do not match',
+      usernameTip: 'At least 2 characters',
+      done: 'Initialized. Entering console…'
+    },
+    dash: {
+      users: 'Users', peers: 'Devices', online: 'Online devices', todayConns: "Today's connections",
+      todayLogins: "Today's logins", version: 'Version', serverInfo: 'Server configuration',
+      idServer: 'ID Server', relayServer: 'Relay Server', apiServer: 'API Server', key: 'Public Key'
+    },
+    users: {
+      title: 'User Management', username: 'Username', email: 'Email', isAdmin: 'Admin',
+      newTitle: 'Create User', pwdTip: 'Min 6 chars; leave empty to keep unchanged',
+      delConfirm: 'Delete user {name}? All tokens will be revoked.',
+      cannotDelSelf: 'Cannot delete current account'
+    },
+    peers: {
+      title: 'Device Management', peerId: 'Device ID', hostname: 'Hostname', os: 'OS',
+      username: 'OS User', version: 'Client Version', owner: 'Owner',
+      lastOnline: 'Last Online', ip: 'IP', delConfirm: 'Delete device {id}?'
+    },
+    audit: {
+      connTitle: 'Connection Audit', fileTitle: 'File Audit',
+      peerId: 'Controlled Device', fromPeer: 'Initiator', fromName: 'Initiator Name', ip: 'IP',
+      connId: 'Conn ID', sessionId: 'Session ID', closeTime: 'Close Time', path: 'Path', num: 'Files'
+    },
+    logs: { title: 'Login Logs', user: 'User', ip: 'IP', platform: 'Platform', deviceId: 'Device ID', time: 'Time' },
+    settings: {
+      title: 'Server Settings', saveTip: 'Takes effect immediately; server-config API updates too',
+      saved: 'Saved',
+      retention: 'Log retention days (0 = keep forever; cleanup runs hourly)',
+      registration: 'Enable self-service registration (requires mail)',
+      smtpTitle: 'SMTP Mail Settings', smtpHost: 'SMTP Host', smtpPort: 'Port (465 = SSL)',
+      smtpUser: 'Username', smtpPass: 'Password / App code', smtpFrom: 'From address',
+      passKept: 'Saved; leave masked or empty to keep unchanged', passEmpty: 'Not set',
+      testMail: 'Send test email', testTo: 'To mailbox', mailSent: 'Test email sent'
+    },
+    auto: { refresh: 'Auto refresh (30s)' },
+    lang: '简体中文'
+  }
+}
+
+const i18n = createI18n({
+  legacy: false,
+  locale: saved,
+  fallbackLocale: 'zh-CN',
+  messages
+})
+
+export function switchLang(lang) {
+  i18n.global.locale.value = lang
+  localStorage.setItem('raspro_lang', lang)
+  document.documentElement.lang = lang === 'zh-CN' ? 'zh-CN' : 'en'
+}
+
+export default i18n

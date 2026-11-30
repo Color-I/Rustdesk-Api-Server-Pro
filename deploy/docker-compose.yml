@@ -1,0 +1,11 @@
+services:
+  raspro:
+    build: .
+    image: raspro:latest
+    container_name: raspro
+    restart: always
+    ports:
+      - "21114:21114"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data

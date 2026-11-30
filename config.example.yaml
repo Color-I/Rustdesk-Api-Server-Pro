@@ -1,0 +1,37 @@
+# Rustdesk Api Server Pro 配置示例
+# 复制为 config.yaml 后按需修改；同名环境变量（RASPRO_*）优先级更高。
+
+server:
+  host: 0.0.0.0
+  port: 21114
+  mode: release      # release / debug
+
+database:
+  path: ./data/raspro.db
+
+# 安装向导：首次访问 Web 管理台时在页面中创建管理员账户；
+# 此密码仅在数据库为空时作为应急 bootstrap（可留空）。
+admin:
+  password: ""
+
+rustdesk:
+  # 与 hbbs/hbbr 部署对应，用于管理台展示与 Web 客户端配置下发
+  id_server: "192.168.1.10"
+  relay_server: "192.168.1.10"
+  api_server: "http://192.168.1.10:21114"
+  key: ""            # hbbs -k _ 生成的公钥
+
+security:
+  login_max_attempts: 10
+  login_window_sec: 300
+  login_lock_sec: 600
+  token_days: 30
+
+# OIDC/OAuth 单点登录（可选，未配置时不启用）
+oidc:
+  providers: []
+  # - name: keycloak
+  #   issuer: https://sso.example.com/realms/main
+  #   client_id: rustdesk
+  #   client_secret: xxx
+  #   scopes: "openid profile email"

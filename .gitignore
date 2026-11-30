@@ -1,0 +1,14 @@
+.tooling/
+node_modules/
+bin/
+data/
+*.db*
+.workbuddy/
+.preview/
+web/dist/
+rustdesk-api-master/
+rustdesk-api.zip
+config.yaml
+deploy/raspro
+deploy/raspro-deploy.zip
+*.exe

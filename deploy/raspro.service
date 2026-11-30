@@ -1,0 +1,13 @@
+[Unit]
+Description=Rustdesk Api Server Pro
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/www/raspro
+ExecStart=/www/raspro/raspro -config /www/raspro/config.yaml
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
