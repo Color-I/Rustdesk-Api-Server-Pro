@@ -34,7 +34,7 @@
 
 把 `deploy/raspro-deploy.zip` 解压到 `/www/wwwroot/Rustdesk-Api-Server-Pro/`：
 
-```
+```text
 raspro              Linux 静态二进制
 config.yaml         配置文件（按需修改）
 Dockerfile          镜像构建文件
@@ -183,11 +183,13 @@ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dep
 
 📁 目录结构：
 
-```
-main.go / internal/{config,database,model,middleware,api,admin,server,store,dto,mail}
-web/        前端源码（Vue3 + Element Plus + vue-i18n），build 后 go:embed 嵌入
-deploy/     部署产物（Linux 二进制 + Dockerfile + 配置模板）
-data/       运行时数据（SQLite、webclient 静态资源），Docker 挂载点
+```text
+.
+├── main.go
+├── internal/      config / database / model / middleware / api / admin / server / store / dto / mail
+├── web/           前端源码（Vue3 + Element Plus + vue-i18n），build 后 go:embed 嵌入
+├── deploy/        部署产物（Linux 二进制 + Dockerfile + 配置模板）
+└── data/          运行时数据（SQLite、webclient 静态资源），Docker 挂载点
 ```
 
 ---
