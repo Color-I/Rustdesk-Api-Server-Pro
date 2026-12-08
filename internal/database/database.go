@@ -204,5 +204,19 @@ func migrate(db *sql.DB) error {
 	} {
 		_, _ = db.Exec(s)
 	}
+	// 存量修复：历史上登录流程没有回写归属，设备会停在 user_id=0。
+	// 这里用登录日志按设备号反查补一次（只动未分配的行，幂等，可每次启动执行）。
+	_, _ = db.Exec(`
+		UPDATE peers SET user_id = (
+			SELECT l.user_id FROM login_logs l
+			JOIN users u ON u.id = l.user_id
+			WHERE l.device_id = peers.id_str
+			ORDER BY l.id DESC LIMIT 1
+		)
+		WHERE (peers.user_id IS NULL OR peers.user_id = 0)
+		  AND EXISTS (
+			SELECT 1 FROM login_logs l2 JOIN users u2 ON u2.id = l2.user_id
+			WHERE l2.device_id = peers.id_str
+		  )`)
 	return nil
 }

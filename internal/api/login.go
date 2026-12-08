@@ -95,6 +95,13 @@ func (l *Login) Handler(c *gin.Context) {
 	if c.GetHeader("referer") != "" {
 		clientType = 1 // web
 	}
+	// 登录成功即把本机设备归属到该用户：不能依赖 sysinfo 反查登录日志，
+	// 两者是异步并发的，经常出现日志还没落库 sysinfo 就已经上报完，
+	// 结果设备永远停在「未分配」，用户下面的设备数一直是 0。
+	if f.ID != "" {
+		devID, devUUID, devOS, uid := f.ID, f.UUID, f.DeviceInfo.Os, u.ID
+		l.Async.Submit(func() { _ = l.DB.BindPeerToUser(devID, devUUID, devOS, uid) })
+	}
 	// 登录日志走异步队列
 	ll := &model.LoginLog{UserID: u.ID, IP: ip, Client: clientType,
 		DeviceID: f.ID, UUID: f.UUID, Platform: f.DeviceInfo.Os, Type: 1}

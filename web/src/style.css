@@ -405,8 +405,6 @@ html.dark .el-table__cell, html.dark .el-descriptions__label { color: var(--text
 /* ===== CSV 导出按钮组间距 ===== */
 .toolbar .el-button + .el-button { margin-left: 0; }
 
-/* ===== 右下角二次元看板娘 ===== */
-/* 样式与结构已抽到 components/Mascot.vue（静态、不做无限动画），此处不再定义。 */
 
 /* ===== 表格操作列：按钮紧凑对齐、不换行 ===== */
 .el-table .cell { white-space: nowrap; }

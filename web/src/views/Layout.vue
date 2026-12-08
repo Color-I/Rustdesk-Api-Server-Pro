@@ -45,8 +45,6 @@
       </div>
     </div>
 
-    <Mascot />
-
     <div v-if="cmdOpen" class="cmd-search" @click.self="cmdOpen = false">
       <div class="cmd-box">
         <input ref="cmdInput" :placeholder="t('appearance.searchTip')" v-model="cmdQuery" @keydown.esc="cmdOpen = false" @keydown.enter="goFirst" />
@@ -69,7 +67,6 @@ import {
 import { api, clearToken } from '../api'
 import { switchLang } from '../i18n'
 import { theme, toggleMode, setAccent, toggleSidebar } from '../theme'
-import Mascot from '../components/Mascot.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()

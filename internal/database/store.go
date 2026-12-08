@@ -126,14 +126,14 @@ func (db *DB) TouchPeerOnline(idStr, ip string, ts int64) error {
 }
 
 // UpsertPeer 新建或更新设备信息（心跳/上报异步调用）。
-// 注意：user_id 必须参与 UPDATE——设备建档常早于用户首次登录（uid=0），
-// 之后 sysinfo 会通过登录日志反查归属用户，此处若不回写，设备将永远无法
-// 出现在用户的「我的设备」列表中。
+// 注意：user_id 只在「本次能确定归属（>0）」时才覆盖，否则保留库里的值。
+// 因为 sysinfo 与登录绑定是并发异步的：若把 0 直接写回，会覆盖掉刚绑定好的归属。
 func (db *DB) UpsertPeer(p *model.Peer) error {
 	t := now()
-	res, err := db.Exec(`UPDATE peers SET uuid=?,cpu=?,hostname=?,memory=?,os=?,username=?,version=?,user_id=?,updated_at=?,last_online=?
+	res, err := db.Exec(`UPDATE peers SET uuid=?,cpu=?,hostname=?,memory=?,os=?,username=?,version=?,
+		user_id=CASE WHEN ?>0 THEN ? ELSE user_id END, updated_at=?,last_online=?
 		WHERE id_str=?`,
-		p.UUID, p.CPU, p.Hostname, p.Memory, p.Os, p.Username, p.Version, p.UserID, t, t, p.PeerID)
+		p.UUID, p.CPU, p.Hostname, p.Memory, p.Os, p.Username, p.Version, p.UserID, p.UserID, t, t, p.PeerID)
 	if err != nil {
 		return err
 	}
@@ -143,6 +143,32 @@ func (db *DB) UpsertPeer(p *model.Peer) error {
 	_, err = db.Exec(`INSERT INTO peers(id_str,uuid,cpu,hostname,memory,os,username,version,user_id,last_online,created_at,updated_at)
 		VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
 		p.PeerID, p.UUID, p.CPU, p.Hostname, p.Memory, p.Os, p.Username, p.Version, p.UserID, t, t, t)
+	return err
+}
+
+// BindPeerToUser 客户端登录成功后，把该设备直接归属到登录用户。
+// 必须在这里显式绑定：登录日志是异步写入的，而客户端 sysinfo 往往紧跟着登录
+// 就开始上报，靠 sysinfo 反查登录日志会因写入竞态拿到 0，设备就永远挂在
+// 「未分配」下——表现就是用户管理里该用户的设备数一直是 0。
+// 设备尚未上报过 sysinfo 时先建一条最小档案，保证设备数立刻正确。
+func (db *DB) BindPeerToUser(idStr, uuid, osName string, uid uint) error {
+	if idStr == "" || uid == 0 {
+		return nil
+	}
+	existing, err := db.GetPeerByIDStr(idStr)
+	if err != nil {
+		return err
+	}
+	t := now()
+	if existing == nil {
+		_, err = db.Exec(`INSERT INTO peers(id_str,uuid,os,user_id,last_online,created_at,updated_at)
+			VALUES(?,?,?,?,0,?,?)`, idStr, uuid, osName, uid, t, t)
+		return err
+	}
+	_, err = db.Exec(`UPDATE peers SET user_id=?,
+		uuid=CASE WHEN uuid='' THEN ? ELSE uuid END,
+		os=CASE WHEN os='' THEN ? ELSE os END,
+		updated_at=? WHERE id_str=?`, uid, uuid, osName, t, idStr)
 	return err
 }
 
