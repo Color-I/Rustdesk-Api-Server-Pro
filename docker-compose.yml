@@ -3,7 +3,7 @@ version: "3.8"
 # Rustdesk Api Server Pro —— 单容器部署
 # 用法：
 #   docker compose up -d
-#   浏览器访问 http://<host>:21115 → 首次使用进入安装向导创建管理员
+#   浏览器访问 http://<host>:21114 → 首次使用进入安装向导创建管理员
 services:
   raspro:
     build: .
@@ -11,13 +11,13 @@ services:
     container_name: raspro
     restart: unless-stopped
     ports:
-      - "21115:21115"
+      - "21114:21114"
     environment:
       # 以下环境变量优先级高于配置文件
       - TZ=Asia/Shanghai
       # - RASPRO_ID_SERVER=192.168.1.10
       # - RASPRO_RELAY_SERVER=192.168.1.10
-      # - RASPRO_API_SERVER=http://192.168.1.10:21115
+      # - RASPRO_API_SERVER=http://192.168.1.10:21114
       # - RASPRO_KEY=你的hbbs公钥
     volumes:
       - ./data:/app/data        # SQLite 数据库与配置持久化

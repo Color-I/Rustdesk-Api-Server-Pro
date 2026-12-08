@@ -15,11 +15,11 @@ admin:
   password: ""
 
 rustdesk:
-  # 与 hbbs/hbbr 部署对应，用于管理台展示与 Web 客户端配置下发
-  id_server: "192.168.1.10"
-  relay_server: "192.168.1.10"
-  api_server: "http://192.168.1.10:21114"
-  key: ""            # hbbs -k _ 生成的公钥
+  # 留空即可：安装向导第三步会写入这些值（保存到数据库，重启不丢）
+  id_server: ""
+  relay_server: ""
+  api_server: ""
+  key: ""
 
 security:
   login_max_attempts: 10

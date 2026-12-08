@@ -5,6 +5,7 @@ package admin
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -43,7 +44,98 @@ func (a *Admin) SetupStatus(c *gin.Context) {
 	okData(c, gin.H{"initialized": n > 0})
 }
 
-// Setup POST /admin/api/setup —— 仅空库可调用，创建第一个管理员。
+// setupServerForm 安装向导第三步：服务器连接信息。
+// 主机与端口分开填，代码里不预置任何默认端口（端口由部署者按实际 hbbs/hbbr 填写）。
+type setupServerForm struct {
+	IDHost    string `json:"id_host"`
+	IDPort    string `json:"id_port"`
+	RelayHost string `json:"relay_host"`
+	RelayPort string `json:"relay_port"`
+	APIHost   string `json:"api_host"`
+	APIPort   string `json:"api_port"`
+	Key       string `json:"key"`
+}
+
+type setupForm struct {
+	Username string            `json:"username"`
+	Password string            `json:"password"`
+	Email    string            `json:"email"`
+	Server   setupServerForm   `json:"server"`
+	SMTP     map[string]string `json:"smtp"`
+	// RetentionDays 日志保留天数（可选，留空表示不设置）
+	RetentionDays string `json:"retention_days"`
+	// EnableRegistration 开放自助注册（可选）
+	EnableRegistration bool `json:"enable_registration"`
+}
+
+// hostPort 主机 + 端口拼接；端口留空时只返回主机，绝不在服务端补默认端口。
+func hostPort(host, port string) string {
+	host = strings.TrimSuffix(strings.TrimSpace(host), ":")
+	port = strings.TrimSpace(port)
+	if host == "" {
+		return ""
+	}
+	if port == "" {
+		return host
+	}
+	return host + ":" + port
+}
+
+// apiURL API 地址需要协议头；只填主机（可带端口）时按需补 http://。
+func apiURL(host, port string) string {
+	host = strings.TrimSpace(host)
+	port = strings.TrimSpace(port)
+	if host == "" {
+		return ""
+	}
+	if !strings.HasPrefix(host, "http://") && !strings.HasPrefix(host, "https://") {
+		host = "http://" + host
+	}
+	host = strings.TrimSuffix(host, "/")
+	if port == "" {
+		return host
+	}
+	// 已显式带端口就不重复追加
+	rest := strings.TrimPrefix(strings.TrimPrefix(host, "http://"), "https://")
+	if strings.Contains(rest, ":") {
+		return host
+	}
+	return host + ":" + port
+}
+
+// storeServerSettings 写入 settings 表并热更新内存中的 RustDesk 连接信息。
+func (a *Admin) storeServerSettings(idServer, relayServer, apiServer, key string) error {
+	pairs := map[string]string{
+		"id_server": idServer, "relay_server": relayServer,
+		"api_server": apiServer, "key": key,
+	}
+	for k, v := range pairs {
+		if err := a.DB.SetSetting(k, v); err != nil {
+			return err
+		}
+	}
+	a.Cfg.RustDesk.IDServer = idServer
+	a.Cfg.RustDesk.RelayServer = relayServer
+	a.Cfg.RustDesk.APIServer = apiServer
+	a.Cfg.RustDesk.Key = key
+	return nil
+}
+
+// storeSMTP 写入 SMTP 设置；密码为掩码或空表示保持不变。
+func (a *Admin) storeSMTP(m map[string]string) {
+	for _, k := range []string{"smtp_host", "smtp_port", "smtp_user", "smtp_from"} {
+		_ = a.DB.SetSetting(k, m[k])
+	}
+	if v, ok := m["smtp_ssl"]; ok && v != "" {
+		_ = a.DB.SetSetting("smtp_ssl", v)
+	}
+	if v, ok := m["smtp_pass"]; ok && v != "" && v != passMask {
+		_ = a.DB.SetSetting("smtp_pass", v)
+	}
+}
+
+// Setup POST /admin/api/setup —— 仅空库可调用。
+// 三步向导一次性提交：管理员账户 + 服务器连接信息（端口）+ 可选的邮件/日志设置。
 func (a *Admin) Setup(c *gin.Context) {
 	n, err := a.DB.CountUsers()
 	if err != nil {
@@ -54,20 +146,53 @@ func (a *Admin) Setup(c *gin.Context) {
 		errJSON(c, http.StatusForbidden, "already initialized")
 		return
 	}
-	f := &struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
-	}{}
+	f := &setupForm{}
 	if err := c.ShouldBindJSON(f); err != nil || len(f.Username) < 2 || len(f.Password) < 6 {
 		errJSON(c, 400, "username >= 2 chars, password >= 6 chars")
 		return
 	}
+	// 连接信息是必要项：缺了客户端就拿不到可用配置
+	if strings.TrimSpace(f.Server.IDHost) == "" || strings.TrimSpace(f.Server.IDPort) == "" {
+		errJSON(c, 400, "请填写 ID 服务器地址与端口")
+		return
+	}
+	if strings.TrimSpace(f.Server.APIHost) == "" || strings.TrimSpace(f.Server.APIPort) == "" {
+		errJSON(c, 400, "请填写 API 服务器地址与端口")
+		return
+	}
+
+	// 先落配置再建账号：配置写入失败时用户仍未创建，可重新走一遍向导
+	relayHost := strings.TrimSpace(f.Server.RelayHost)
+	if relayHost == "" {
+		relayHost = f.Server.IDHost // 中继与 ID 同机部署是常见情况
+	}
+	if err := a.storeServerSettings(
+		hostPort(f.Server.IDHost, f.Server.IDPort),
+		hostPort(relayHost, f.Server.RelayPort),
+		apiURL(f.Server.APIHost, f.Server.APIPort),
+		strings.TrimSpace(f.Server.Key),
+	); err != nil {
+		errJSON(c, 500, "save server config failed: "+err.Error())
+		return
+	}
+	if v := strings.TrimSpace(f.RetentionDays); v != "" {
+		_ = a.DB.SetSetting("retention_days", v)
+	}
+	reg := "0"
+	if f.EnableRegistration {
+		reg = "1"
+	}
+	_ = a.DB.SetSetting("enable_registration", reg)
+	if len(f.SMTP) > 0 {
+		a.storeSMTP(f.SMTP)
+	}
+
 	hash, err := database.HashPassword(f.Password)
 	if err != nil {
 		errJSON(c, 500, "system error")
 		return
 	}
-	u := &model.User{Username: f.Username, Status: 1, IsAdmin: 1}
+	u := &model.User{Username: f.Username, Email: strings.TrimSpace(f.Email), Status: 1, IsAdmin: 1}
 	if err := a.DB.CreateUser(u, hash); err != nil {
 		errJSON(c, 500, "create admin failed: "+err.Error())
 		return
@@ -457,36 +582,18 @@ func (a *Admin) PutSettings(c *gin.Context) {
 		errJSON(c, 400, "params error")
 		return
 	}
-	pairs := map[string]string{
-		"id_server": f.IDServer, "relay_server": f.RelayServer,
-		"api_server": f.APIServer, "key": f.Key,
-		"retention_days": f.RetentionDays,
+	if err := a.storeServerSettings(f.IDServer, f.RelayServer, f.APIServer, f.Key); err != nil {
+		errJSON(c, 500, "save failed")
+		return
 	}
-	for k, v := range pairs {
-		if err := a.DB.SetSetting(k, v); err != nil {
-			errJSON(c, 500, "save failed")
-			return
-		}
-	}
-	a.Cfg.RustDesk.IDServer = f.IDServer
-	a.Cfg.RustDesk.RelayServer = f.RelayServer
-	a.Cfg.RustDesk.APIServer = f.APIServer
-	a.Cfg.RustDesk.Key = f.Key
+	_ = a.DB.SetSetting("retention_days", f.RetentionDays)
 	if f.EnableRegistration {
 		_ = a.DB.SetSetting("enable_registration", "1")
 	} else {
 		_ = a.DB.SetSetting("enable_registration", "0")
 	}
-	for _, k := range []string{"smtp_host", "smtp_port", "smtp_user", "smtp_from"} {
-		_ = a.DB.SetSetting(k, f.SMTP[k])
-	}
-	// ssl 开关仅在前端明确携带时才覆盖（避免旧值被清空）
-	if v, ok := f.SMTP["smtp_ssl"]; ok && v != "" {
-		_ = a.DB.SetSetting("smtp_ssl", v)
-	}
-	// 密码：掩码值或空 = 保持不变
-	if v, ok := f.SMTP["smtp_pass"]; ok && v != "" && v != passMask {
-		_ = a.DB.SetSetting("smtp_pass", v)
+	if len(f.SMTP) > 0 {
+		a.storeSMTP(f.SMTP)
 	}
 	okData(c, gin.H{"rustdesk": a.Cfg.RustDesk})
 }
