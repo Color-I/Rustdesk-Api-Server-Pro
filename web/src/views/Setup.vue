@@ -83,37 +83,6 @@
         <el-alert v-if="!form.deliver_key" :title="t('setup.deliverKeyOff')" type="warning"
           :closable="false" show-icon style="margin-bottom:14px" />
 
-        <el-collapse class="adv">
-          <el-collapse-item :title="t('setup.advanced')" name="adv">
-            <el-form-item :label="t('setup.smtpHost')">
-              <el-input v-model="form.smtp.smtp_host" placeholder="smtp.example.com" />
-            </el-form-item>
-            <div class="hp">
-              <el-form-item :label="t('setup.smtpPort')" class="host">
-                <el-input v-model="form.smtp.smtp_port" :placeholder="t('setup.port')" />
-              </el-form-item>
-              <el-form-item :label="t('setup.smtpSsl')" class="port">
-                <el-switch v-model="form.smtpSSL" />
-              </el-form-item>
-            </div>
-            <el-form-item :label="t('setup.smtpUser')">
-              <el-input v-model="form.smtp.smtp_user" />
-            </el-form-item>
-            <el-form-item :label="t('setup.smtpPass')">
-              <el-input v-model="form.smtp.smtp_pass" type="password" show-password />
-            </el-form-item>
-            <el-form-item :label="t('setup.smtpFrom')">
-              <el-input v-model="form.smtp.smtp_from" placeholder="Rustdesk <no-reply@example.com>" />
-            </el-form-item>
-            <el-form-item :label="t('setup.retention')">
-              <el-input v-model="form.retention_days" style="width:160px" />
-            </el-form-item>
-            <el-form-item :label="t('setup.registration')">
-              <el-switch v-model="form.enable_registration" />
-            </el-form-item>
-          </el-collapse-item>
-        </el-collapse>
-
         <div class="btn-row">
           <el-button size="large" @click="step = 1">{{ t('setup.prev') }}</el-button>
           <el-button type="primary" size="large" class="grow" :loading="loading" @click="submit">
@@ -148,11 +117,7 @@ const form = reactive({
     api_host: '', api_port: '',
     key: ''
   },
-  smtp: { smtp_host: '', smtp_port: '', smtp_user: '', smtp_pass: '', smtp_from: '' },
-  deliver_key: true,
-  smtpSSL: true,
-  retention_days: '',
-  enable_registration: false
+  deliver_key: true
 })
 
 function toServer() {
@@ -197,10 +162,7 @@ async function submit() {
         api_host: form.server.api_host.trim(), api_port: form.server.api_port.trim(),
         key: form.server.key.trim()
       },
-      deliver_key: form.deliver_key,
-      smtp: { ...form.smtp, smtp_ssl: form.smtpSSL ? '1' : '0' },
-      retention_days: form.retention_days.trim(),
-      enable_registration: form.enable_registration
+      deliver_key: form.deliver_key
     }
     const data = await api.post('/admin/api/setup', payload)
     setToken(data.token)
@@ -226,7 +188,6 @@ async function submit() {
 .hp { display: flex; gap: 10px; width: 100%; }
 .hp .host { flex: 1; }
 .hp .port { width: 130px; flex: none; }
-.adv { margin-top: 4px; }
 .sw { display: flex; align-items: center; gap: 12px; }
 .sw-tip { color: var(--text-sub); font-size: 13px; }
 </style>
