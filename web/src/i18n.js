@@ -59,7 +59,10 @@ export const messages = {
       smtpUser: 'SMTP 账号', smtpPass: 'SMTP 密码/授权码', smtpFrom: '发件人',
       retention: '日志保留天数（0 = 永久）', registration: '开放自助注册（需要邮件）',
       advanced: '邮件与高级设置（可选）',
-      needIdServer: '请填写 ID 服务器地址与端口', needApiServer: '请填写 API 服务器地址与端口'
+      needIdServer: '请填写 ID 服务器地址与端口', needApiServer: '请填写 API 服务器地址与端口',
+      deliverKey: '下发服务器公钥',
+      deliverKeyTip: '关闭后客户端拿不到公钥，登录态不会触发安全握手',
+      deliverKeyOff: '已关闭公钥下发：主控端登录后也能正常发起连接，但客户端不再校验服务器签名。请同步去掉 hbbs 启动参数中的 -k，否则客户端会连不上。'
     },
     dash: {
       users: '用户数', peers: '设备总数', online: '在线设备', todayConns: '今日连接审计',
@@ -113,6 +116,9 @@ export const messages = {
       copy: '复制', copied: '已复制', copyFail: '复制失败',
       qr: '生成配置二维码', qrTip: '扫码快速获取服务器配置', qrEmpty: '请先填写服务器配置',
       check: '连接自检', advanced: '高级设置',
+      deliverKey: '下发服务器公钥',
+      deliverKeyTip: '关闭后客户端拿不到公钥，登录态不会触发安全握手',
+      deliverKeyOff: '已关闭公钥下发：主控端登录后也能正常发起连接，但客户端不再校验服务器签名。请同步去掉 hbbs 启动参数中的 -k，否则客户端会连不上。',
       smtpStep1: '服务器', smtpStep2: '账号', smtpStep3: '发件人'
     },
     auto: { refresh: '自动刷新（30 秒）' },
@@ -174,7 +180,10 @@ export const messages = {
       smtpUser: 'SMTP User', smtpPass: 'SMTP Password', smtpFrom: 'From',
       retention: 'Log retention days (0 = forever)', registration: 'Enable self-service registration (needs mail)',
       advanced: 'Mail & advanced settings (optional)',
-      needIdServer: 'ID server host and port are required', needApiServer: 'API server host and port are required'
+      needIdServer: 'ID server host and port are required', needApiServer: 'API server host and port are required',
+      deliverKey: 'Deliver server public key',
+      deliverKeyTip: 'When off, clients get no key and skip the secure handshake',
+      deliverKeyOff: 'Public key delivery is off: signed-in controllers can connect again, but clients no longer verify server signatures. Also remove -k from the hbbs command line, otherwise clients fail to connect.'
     },
     dash: {
       users: 'Users', peers: 'Devices', online: 'Online devices', todayConns: "Today's connections",
@@ -228,6 +237,9 @@ export const messages = {
       copy: 'Copy', copied: 'Copied', copyFail: 'Copy failed',
       qr: 'Generate config QR', qrTip: 'Scan to get server config', qrEmpty: 'Fill server config first',
       check: 'Health check', advanced: 'Advanced',
+      deliverKey: 'Deliver server public key',
+      deliverKeyTip: 'When off, clients get no key and skip the secure handshake',
+      deliverKeyOff: 'Public key delivery is off: signed-in controllers can connect again, but clients no longer verify server signatures. Also remove -k from the hbbs command line, otherwise clients fail to connect.',
       smtpStep1: 'Server', smtpStep2: 'Account', smtpStep3: 'Sender'
     },
     auto: { refresh: 'Auto refresh (30s)' },

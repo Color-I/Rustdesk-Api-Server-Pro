@@ -20,6 +20,11 @@ rustdesk:
   relay_server: ""
   api_server: ""
   key: ""
+  # 是否把公钥下发给客户端（安装向导 / 设置页均可改，存数据库）
+  #   true ：正常下发；主控端登录后走 secure_tcp 安全握手，需要 hbbs 支持签名 ID/token（RustDesk Pro）
+  #   false：下发空 key，登录态也不再触发 secure_tcp —— 开源版 hbbs 用它规避「Failed to secure tcp」
+  #          注意：hbbs 若以 -k 启动，关闭下发会导致客户端连不上，需同步去掉 -k
+  deliver_key: true
 
 security:
   login_max_attempts: 10
