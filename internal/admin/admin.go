@@ -151,29 +151,21 @@ func (a *Admin) Setup(c *gin.Context) {
 		errJSON(c, 400, "username >= 2 chars, password >= 6 chars")
 		return
 	}
-	// 连接信息是必要项：缺了客户端就拿不到可用配置
-	if strings.TrimSpace(f.Server.IDHost) == "" || strings.TrimSpace(f.Server.IDPort) == "" {
-		errJSON(c, 400, "请填写 ID 服务器地址与端口")
-		return
-	}
-	if strings.TrimSpace(f.Server.APIHost) == "" || strings.TrimSpace(f.Server.APIPort) == "" {
-		errJSON(c, 400, "请填写 API 服务器地址与端口")
-		return
-	}
-
-	// 先落配置再建账号：配置写入失败时用户仍未创建，可重新走一遍向导
+	// 服务器连接信息全部可选：安装只管建账号，地址与端口可以稍后在设置页补。
+	// 这些值不影响服务启动（监听端口来自 config.yaml），也不下发给桌面/手机客户端。
 	relayHost := strings.TrimSpace(f.Server.RelayHost)
 	if relayHost == "" {
 		relayHost = f.Server.IDHost // 中继与 ID 同机部署是常见情况
 	}
-	if err := a.storeServerSettings(
-		hostPort(f.Server.IDHost, f.Server.IDPort),
-		hostPort(relayHost, f.Server.RelayPort),
-		apiURL(f.Server.APIHost, f.Server.APIPort),
-		strings.TrimSpace(f.Server.Key),
-	); err != nil {
-		errJSON(c, 500, "save server config failed: "+err.Error())
-		return
+	idServer := hostPort(f.Server.IDHost, f.Server.IDPort)
+	relayServer := hostPort(relayHost, f.Server.RelayPort)
+	apiServer := apiURL(f.Server.APIHost, f.Server.APIPort)
+	key := strings.TrimSpace(f.Server.Key)
+	if idServer != "" || relayServer != "" || apiServer != "" || key != "" {
+		if err := a.storeServerSettings(idServer, relayServer, apiServer, key); err != nil {
+			errJSON(c, 500, "save server config failed: "+err.Error())
+			return
+		}
 	}
 	if v := strings.TrimSpace(f.RetentionDays); v != "" {
 		_ = a.DB.SetSetting("retention_days", v)
