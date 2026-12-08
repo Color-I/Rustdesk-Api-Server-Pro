@@ -6,6 +6,7 @@ import enLocale from 'element-plus/es/locale/lang/en'
 import App from './App.vue'
 import router from './router'
 import i18n from './i18n'
+import './theme'
 import './style.css'
 
 const app = createApp(App)

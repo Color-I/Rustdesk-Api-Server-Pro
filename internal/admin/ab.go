@@ -91,6 +91,17 @@ func (a *Admin) CreateAbRule(c *gin.Context) {
 	okData(c, nil)
 }
 
+// CollectionDevices GET /admin/api/collections/:id/devices —— 集合内设备卡片展示。
+func (a *Admin) CollectionDevices(c *gin.Context) {
+	id := uint(atoiOr(c.Param("id"), 0))
+	list, err := a.DB.ListCollectionDevices(id)
+	if err != nil {
+		errJSON(c, 500, "system error")
+		return
+	}
+	okData(c, gin.H{"list": list})
+}
+
 // DeleteAbRule DELETE /admin/api/ab/share-rules/:id
 func (a *Admin) DeleteAbRule(c *gin.Context) {
 	id := uint(atoiOr(c.Param("id"), 0))

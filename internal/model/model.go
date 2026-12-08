@@ -47,6 +47,7 @@ type Peer struct {
 	LastOnlineIP string `json:"last_online_ip"`
 	Note           string `json:"note"`
 	GroupID        uint   `json:"group_id"`
+	Color          int    `json:"color"`
 	CreatedAt      int64  `json:"created_at"`
 	UpdatedAt      int64  `json:"updated_at"`
 }

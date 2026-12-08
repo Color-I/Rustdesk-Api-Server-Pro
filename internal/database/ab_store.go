@@ -385,7 +385,9 @@ func (db *DB) DeleteShareRule(id uint) error {
 
 // ListCollectionsByUserAll 管理台用：全部集合。
 func (db *DB) ListCollectionsByUserAll() ([]map[string]interface{}, error) {
-	rows, err := db.Query(`SELECT c.id,c.user_id,c.name,c.created_at,u.username
+	rows, err := db.Query(`SELECT c.id,c.user_id,c.name,c.created_at,u.username,
+		(SELECT COUNT(*) FROM address_books a WHERE a.collection_id=c.id) AS dev_cnt,
+		(SELECT COUNT(*) FROM ab_share_rules r WHERE r.collection_id=c.id) AS rule_cnt
 		FROM ab_collections c LEFT JOIN users u ON u.id=c.user_id ORDER BY c.id`)
 	if err != nil {
 		return nil, err
@@ -393,15 +395,39 @@ func (db *DB) ListCollectionsByUserAll() ([]map[string]interface{}, error) {
 	defer rows.Close()
 	var out []map[string]interface{}
 	for rows.Next() {
-		var id, uid, createdAt int64
+		var id, uid, createdAt, devCnt, ruleCnt int64
 		var name string
 		var username sql.NullString
-		if err := rows.Scan(&id, &uid, &name, &createdAt, &username); err != nil {
+		if err := rows.Scan(&id, &uid, &name, &createdAt, &username, &devCnt, &ruleCnt); err != nil {
 			return nil, err
 		}
 		out = append(out, map[string]interface{}{
 			"id": id, "user_id": uid, "name": name,
 			"created_at": createdAt, "username": username.String,
+			"device_count": devCnt, "rule_count": ruleCnt,
+		})
+	}
+	return out, rows.Err()
+}
+
+// ListCollectionDevices 列出某共享集合内的地址簿条目（设备卡片展示）。
+func (db *DB) ListCollectionDevices(collectionID uint) ([]map[string]interface{}, error) {
+	rows, err := db.Query(`SELECT row_id,id_str,hostname,alias,platform,username,online
+		FROM address_books WHERE collection_id=? ORDER BY row_id`, collectionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []map[string]interface{}
+	for rows.Next() {
+		var rowID, online int64
+		var idStr, hostname, alias, platform, username string
+		if err := rows.Scan(&rowID, &idStr, &hostname, &alias, &platform, &username, &online); err != nil {
+			return nil, err
+		}
+		out = append(out, map[string]interface{}{
+			"row_id": rowID, "id": idStr, "hostname": hostname, "alias": alias,
+			"platform": platform, "username": username, "online": online,
 		})
 	}
 	return out, rows.Err()

@@ -294,7 +294,14 @@ func (a *Admin) Peers(c *gin.Context) {
 	page := atoiOr(c.DefaultQuery("page", "1"), 1)
 	size := atoiOr(c.DefaultQuery("page_size", "20"), 20)
 	keyword := c.Query("keyword")
-	peers, total, err := a.DB.SearchPeers(page, size, keyword)
+	filterUser := uint(atoiOr(c.Query("user_id"), 0))
+	filterGroup := uint(atoiOr(c.Query("group_id"), 0))
+	var filterOnline *int
+	if s := c.Query("online"); s == "1" || s == "0" {
+		v := atoiOr(s, 0)
+		filterOnline = &v
+	}
+	peers, total, err := a.DB.SearchPeers(page, size, keyword, filterUser, filterGroup, filterOnline)
 	if err != nil {
 		errJSON(c, 500, "system error")
 		return
@@ -368,7 +375,9 @@ func (a *Admin) AuditConns(c *gin.Context) {
 	page := atoiOr(c.DefaultQuery("page", "1"), 1)
 	size := atoiOr(c.DefaultQuery("page_size", "20"), 20)
 	keyword := c.Query("keyword")
-	list, total, err := a.DB.SearchAuditConns(page, size, keyword)
+	dateFrom := int64(atoiOr(c.Query("date_from"), 0))
+	dateTo := int64(atoiOr(c.Query("date_to"), 0))
+	list, total, err := a.DB.SearchAuditConns(page, size, keyword, dateFrom, dateTo)
 	if err != nil {
 		errJSON(c, 500, "system error")
 		return
@@ -381,7 +390,9 @@ func (a *Admin) AuditFiles(c *gin.Context) {
 	page := atoiOr(c.DefaultQuery("page", "1"), 1)
 	size := atoiOr(c.DefaultQuery("page_size", "20"), 20)
 	keyword := c.Query("keyword")
-	list, total, err := a.DB.SearchAuditFiles(page, size, keyword)
+	dateFrom := int64(atoiOr(c.Query("date_from"), 0))
+	dateTo := int64(atoiOr(c.Query("date_to"), 0))
+	list, total, err := a.DB.SearchAuditFiles(page, size, keyword, dateFrom, dateTo)
 	if err != nil {
 		errJSON(c, 500, "system error")
 		return
@@ -393,7 +404,11 @@ func (a *Admin) AuditFiles(c *gin.Context) {
 func (a *Admin) LoginLogs(c *gin.Context) {
 	page := atoiOr(c.DefaultQuery("page", "1"), 1)
 	size := atoiOr(c.DefaultQuery("page_size", "20"), 20)
-	list, total, err := a.DB.ListLoginLogs(page, size)
+	keyword := c.Query("keyword")
+	userID := uint(atoiOr(c.Query("user_id"), 0))
+	dateFrom := int64(atoiOr(c.Query("date_from"), 0))
+	dateTo := int64(atoiOr(c.Query("date_to"), 0))
+	list, total, err := a.DB.ListLoginLogs(page, size, keyword, userID, dateFrom, dateTo)
 	if err != nil {
 		errJSON(c, 500, "system error")
 		return

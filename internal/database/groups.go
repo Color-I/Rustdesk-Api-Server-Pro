@@ -20,21 +20,22 @@ func (db *DB) MigrateGroups() error {
 
 func (db *DB) ListPeerGroups() ([]map[string]interface{}, error) {
 	rows, err := db.Query(`SELECT g.id, g.name, g.created_at,
-		(SELECT COUNT(*) FROM peers p WHERE p.group_id = g.id) AS cnt
-		FROM peer_groups g ORDER BY g.id`)
+		(SELECT COUNT(*) FROM peers p WHERE p.group_id = g.id) AS cnt,
+		(SELECT COUNT(*) FROM peers p WHERE p.group_id = g.id AND p.last_online > ?) AS online_cnt
+		FROM peer_groups g ORDER BY g.id`, now()-180)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	var out []map[string]interface{}
 	for rows.Next() {
-		var id, cnt, createdAt int64
+		var id, cnt, createdAt, onlineCnt int64
 		var name string
-		if err := rows.Scan(&id, &name, &createdAt, &cnt); err != nil {
+		if err := rows.Scan(&id, &name, &createdAt, &cnt, &onlineCnt); err != nil {
 			return nil, err
 		}
 		out = append(out, map[string]interface{}{
-			"id": id, "name": name, "created_at": createdAt, "count": cnt,
+			"id": id, "name": name, "created_at": createdAt, "count": cnt, "online": onlineCnt,
 		})
 	}
 	return out, rows.Err()

@@ -9,7 +9,7 @@ export const messages = {
       create: '新建', edit: '编辑', delete: '删除', save: '保存',
       actions: '操作', loading: '加载中……', logout: '退出登录',
       resetPwd: '重置密码', status: '状态', createdAt: '创建时间', note: '备注',
-      total: '共 {n} 条', success: '操作成功', failed: '操作失败', close: '关闭'
+      total: '共 {n} 条', success: '操作成功', failed: '操作失败', close: '关闭', noData: '暂无数据', export: '导出 CSV'
     },
     status: { enabled: '正常', disabled: '已禁用', online: '在线', offline: '离线' },
     nav: {
@@ -23,13 +23,14 @@ export const messages = {
       delCol: '确定删除集合「{name}」吗？其中的条目与共享规则将一并删除。',
       rules: '共享规则', newRule: '添加规则', targetUser: '授权给（用户 ID）',
       ruleLevel: '权限', rule1: '只读', rule2: '读写', rule3: '完全控制',
-      delRule: '确定移除该授权吗？'
+      delRule: '确定移除该授权吗？', devices: '设备', copyLink: '复制链接'
     },
     groups: {
       title: '设备分组', name: '分组名', count: '设备数',
       newName: '新建分组', groupName: '分组名称',
       delGroup: '确定删除分组「{name}」吗？组内设备将变为未分组。',
-      assign: '分组', noGroup: '未分组'
+      assign: '分组', noGroup: '未分组',
+      sortCount: '按设备数', sortOnline: '按在线数', sortName: '按名称'
     },
     login: { title: '登录管理后台', username: '用户名', password: '密码', submit: '登录', error: '用户名或密码错误' },
     setup: {
@@ -46,25 +47,43 @@ export const messages = {
     dash: {
       users: '用户数', peers: '设备总数', online: '在线设备', todayConns: '今日连接审计',
       todayLogins: '今日登录', version: '服务版本', serverInfo: '服务器配置',
-      idServer: 'ID 服务器', relayServer: '中继服务器', apiServer: 'API 服务器', key: '公钥'
+      idServer: 'ID 服务器', relayServer: '中继服务器', apiServer: 'API 服务器', key: '公钥',
+      trend: '活跃趋势', osDist: '设备平台分布', onlineRate: '实时在线率', quick: '快捷操作',
+      uptime: '运行时长', dbSize: '数据库大小', activity: '最新动态',
+      conns: '连接', logins: '登录', files: '文件传输'
+    },
+    appearance: {
+      dark: '深色模式', light: '浅色模式', searchTip: '搜索页面…',
+      themeColor: '主题色', sidebar: '侧栏折叠'
     },
     users: {
       title: '用户管理', username: '用户名', email: '邮箱', isAdmin: '管理员', devices: '设备',
       newTitle: '新建用户', pwdTip: '密码至少 6 位，留空表示不修改',
       delConfirm: '确定删除用户 {name} 吗？其登录令牌将一并吊销，名下设备将变为未分配。',
-      cannotDelSelf: '不能删除当前登录账户'
+      cannotDelSelf: '不能删除当前登录账户',
+      bindDevices: '绑定设备（可选）', bindDevicesTip: '选择要归属该用户的设备',
+      batchEnable: '批量启用', batchDisable: '批量禁用', batchDelete: '批量删除'
     },
     peers: {
       title: '设备管理', peerId: '设备 ID', hostname: '主机名', os: '系统',
       username: '系统用户', version: '客户端版本', owner: '归属用户', unassigned: '未分配',
-      lastOnline: '最后在线', ip: 'IP', delConfirm: '确定删除设备 {id} 吗？'
+      lastOnline: '最后在线', ip: 'IP', delConfirm: '确定删除设备 {id} 吗？',
+      tag: '标签色', color: '颜色', noColor: '清除颜色',
+      batchDelete: '确定删除选中的 {n} 台设备吗？',
+      batchGroupTip: '输入分组 ID（0 = 未分组）', batchOwnerTip: '输入用户 ID（0 = 未分配）'
     },
     audit: {
       connTitle: '连接审计', fileTitle: '文件审计',
       peerId: '被控设备', fromPeer: '发起方', fromName: '发起方名称', ip: 'IP',
-      connId: '连接 ID', sessionId: '会话 ID', closeTime: '结束时间', path: '路径', num: '文件数'
+      connId: '连接 ID', sessionId: '会话 ID', closeTime: '结束时间', path: '路径', num: '文件数',
+      successRate: '连接成功率', durationDist: '连接构成', duration: '时长',
+      attempted: '尝试连接', established: '成功建立', closed: '已关闭', failed: '失败',
+      notLogged: '未登录', to: '至', startDate: '开始日期', endDate: '结束日期',
+      fileTrend: '文件传输趋势', fileTop: '设备传输排行'
     },
-    logs: { title: '登录日志', user: '用户', ip: 'IP', platform: '平台', deviceId: '设备 ID', time: '时间' },
+    logs: { title: '登录日志', user: '用户', ip: 'IP', platform: '平台', deviceId: '设备 ID', time: '时间',
+      dist: '登录来源分布', suspicious: '可疑 IP（24h）', count: '次数',
+      noSuspicious: '暂无可疑登录', abnormal: '异常' },
     settings: {
       title: '服务器设置', saveTip: '保存后立即生效（客户端配置下发接口同步更新）',
       saved: '已保存',
@@ -73,7 +92,11 @@ export const messages = {
       smtpTitle: 'SMTP 邮件设置', smtpHost: 'SMTP 主机', smtpPort: '端口（465=SSL）',
       smtpUser: '账号', smtpPass: '密码/授权码', smtpFrom: '发件人',
       passKept: '已保存，留空或保持掩码表示不修改', passEmpty: '未设置',
-      testMail: '发送测试邮件', testTo: '收件邮箱', mailSent: '测试邮件已发送'
+      testMail: '发送测试邮件', testTo: '收件邮箱', mailSent: '测试邮件已发送',
+      copy: '复制', copied: '已复制', copyFail: '复制失败',
+      qr: '生成配置二维码', qrTip: '扫码快速获取服务器配置', qrEmpty: '请先填写服务器配置',
+      check: '连接自检', advanced: '高级设置',
+      smtpStep1: '服务器', smtpStep2: '账号', smtpStep3: '发件人'
     },
     auto: { refresh: '自动刷新（30 秒）' },
     lang: 'English'
@@ -84,7 +107,7 @@ export const messages = {
       create: 'Create', edit: 'Edit', delete: 'Delete', save: 'Save',
       actions: 'Actions', loading: 'Loading…', logout: 'Sign out',
       resetPwd: 'Reset password', status: 'Status', createdAt: 'Created at', note: 'Note',
-      total: '{n} records', success: 'Success', failed: 'Failed', close: 'Close'
+      total: '{n} records', success: 'Success', failed: 'Failed', close: 'Close', noData: 'No data', export: 'Export CSV'
     },
     status: { enabled: 'Enabled', disabled: 'Disabled', online: 'Online', offline: 'Offline' },
     nav: {
@@ -98,13 +121,14 @@ export const messages = {
       delCol: 'Delete collection "{name}"? Its peers and share rules will be removed too.',
       rules: 'Share Rules', newRule: 'Add Rule', targetUser: 'Grant to (user ID)',
       ruleLevel: 'Permission', rule1: 'Read', rule2: 'Read/Write', rule3: 'Full Control',
-      delRule: 'Remove this rule?'
+      delRule: 'Remove this rule?', devices: 'Devices', copyLink: 'Copy link'
     },
     groups: {
       title: 'Device Groups', name: 'Group', count: 'Devices',
       newName: 'New Group', groupName: 'Group name',
       delGroup: 'Delete group "{name}"? Devices will become ungrouped.',
-      assign: 'Assign', noGroup: 'Ungrouped'
+      assign: 'Assign', noGroup: 'Ungrouped',
+      sortCount: 'By device count', sortOnline: 'By online', sortName: 'By name'
     },
     login: { title: 'Sign in to Console', username: 'Username', password: 'Password', submit: 'Sign in', error: 'Incorrect username or password' },
     setup: {
@@ -121,25 +145,43 @@ export const messages = {
     dash: {
       users: 'Users', peers: 'Devices', online: 'Online devices', todayConns: "Today's connections",
       todayLogins: "Today's logins", version: 'Version', serverInfo: 'Server configuration',
-      idServer: 'ID Server', relayServer: 'Relay Server', apiServer: 'API Server', key: 'Public Key'
+      idServer: 'ID Server', relayServer: 'Relay Server', apiServer: 'API Server', key: 'Public Key',
+      trend: 'Activity trend', osDist: 'Platform distribution', onlineRate: 'Online rate', quick: 'Quick actions',
+      uptime: 'Uptime', dbSize: 'Database size', activity: 'Recent activity',
+      conns: 'Connections', logins: 'Logins', files: 'Files'
+    },
+    appearance: {
+      dark: 'Dark mode', light: 'Light mode', searchTip: 'Search pages…',
+      themeColor: 'Theme color', sidebar: 'Collapse sidebar'
     },
     users: {
       title: 'User Management', username: 'Username', email: 'Email', isAdmin: 'Admin', devices: 'Devices',
       newTitle: 'Create User', pwdTip: 'Min 6 chars; leave empty to keep unchanged',
       delConfirm: 'Delete user {name}? Tokens will be revoked and devices unassigned.',
-      cannotDelSelf: 'Cannot delete current account'
+      cannotDelSelf: 'Cannot delete current account',
+      bindDevices: 'Bind devices (optional)', bindDevicesTip: 'Select devices to assign to this user',
+      batchEnable: 'Enable selected', batchDisable: 'Disable selected', batchDelete: 'Delete selected'
     },
     peers: {
       title: 'Device Management', peerId: 'Device ID', hostname: 'Hostname', os: 'OS',
       username: 'OS User', version: 'Client Version', owner: 'Owner', unassigned: 'Unassigned',
-      lastOnline: 'Last Online', ip: 'IP', delConfirm: 'Delete device {id}?'
+      lastOnline: 'Last Online', ip: 'IP', delConfirm: 'Delete device {id}?',
+      tag: 'Color', color: 'Color', noColor: 'Clear color',
+      batchDelete: 'Delete {n} selected devices?',
+      batchGroupTip: 'Enter group ID (0 = ungrouped)', batchOwnerTip: 'Enter user ID (0 = unassigned)'
     },
     audit: {
       connTitle: 'Connection Audit', fileTitle: 'File Audit',
       peerId: 'Controlled Device', fromPeer: 'Initiator', fromName: 'Initiator Name', ip: 'IP',
-      connId: 'Conn ID', sessionId: 'Session ID', closeTime: 'Close Time', path: 'Path', num: 'Files'
+      connId: 'Conn ID', sessionId: 'Session ID', closeTime: 'Close Time', path: 'Path', num: 'Files',
+      successRate: 'Success rate', durationDist: 'Connection breakdown', duration: 'Duration',
+      attempted: 'Attempted', established: 'Established', closed: 'Closed', failed: 'Failed',
+      notLogged: 'Not logged in', to: 'to', startDate: 'Start date', endDate: 'End date',
+      fileTrend: 'File transfer trend', fileTop: 'Top devices by files'
     },
-    logs: { title: 'Login Logs', user: 'User', ip: 'IP', platform: 'Platform', deviceId: 'Device ID', time: 'Time' },
+    logs: { title: 'Login Logs', user: 'User', ip: 'IP', platform: 'Platform', deviceId: 'Device ID', time: 'Time',
+      dist: 'Login source distribution', suspicious: 'Suspicious IPs (24h)', count: 'Count',
+      noSuspicious: 'No suspicious logins', abnormal: 'Abnormal' },
     settings: {
       title: 'Server Settings', saveTip: 'Takes effect immediately; server-config API updates too',
       saved: 'Saved',
@@ -148,7 +190,11 @@ export const messages = {
       smtpTitle: 'SMTP Mail Settings', smtpHost: 'SMTP Host', smtpPort: 'Port (465 = SSL)',
       smtpUser: 'Username', smtpPass: 'Password / App code', smtpFrom: 'From address',
       passKept: 'Saved; leave masked or empty to keep unchanged', passEmpty: 'Not set',
-      testMail: 'Send test email', testTo: 'To mailbox', mailSent: 'Test email sent'
+      testMail: 'Send test email', testTo: 'To mailbox', mailSent: 'Test email sent',
+      copy: 'Copy', copied: 'Copied', copyFail: 'Copy failed',
+      qr: 'Generate config QR', qrTip: 'Scan to get server config', qrEmpty: 'Fill server config first',
+      check: 'Health check', advanced: 'Advanced',
+      smtpStep1: 'Server', smtpStep2: 'Account', smtpStep3: 'Sender'
     },
     auto: { refresh: 'Auto refresh (30s)' },
     lang: '简体中文'

@@ -245,7 +245,7 @@ func (db *DB) ListPeers(all bool, curUserID uint, page, size int) ([]*model.Peer
 		return nil, 0, err
 	}
 	args = append(args, size, (page-1)*size)
-	rows, err := db.Query(`SELECT id,id_str,uuid,cpu,hostname,memory,os,username,version,user_id,last_online,last_online_ip,note,created_at,updated_at,group_id
+	rows, err := db.Query(`SELECT id,id_str,uuid,cpu,hostname,memory,os,username,version,user_id,last_online,last_online_ip,note,created_at,updated_at,group_id,color
 		FROM peers `+where+` ORDER BY last_online DESC LIMIT ? OFFSET ?`, args...)
 	if err != nil {
 		return nil, 0, err
@@ -255,7 +255,7 @@ func (db *DB) ListPeers(all bool, curUserID uint, page, size int) ([]*model.Peer
 	for rows.Next() {
 		p := &model.Peer{}
 		if err := rows.Scan(&p.ID, &p.PeerID, &p.UUID, &p.CPU, &p.Hostname, &p.Memory, &p.Os,
-			&p.Username, &p.Version, &p.UserID, &p.LastOnline, &p.LastOnlineIP, &p.Note, &p.CreatedAt, &p.UpdatedAt, &p.GroupID); err != nil {
+			&p.Username, &p.Version, &p.UserID, &p.LastOnline, &p.LastOnlineIP, &p.Note, &p.CreatedAt, &p.UpdatedAt, &p.GroupID, &p.Color); err != nil {
 			return nil, 0, err
 		}
 		out = append(out, p)
@@ -395,6 +395,12 @@ func (db *DB) UpdatePeerOwner(idStr string, userID uint) error {
 	return err
 }
 
+// SetPeerColor 设置设备标签颜色（0=无）。
+func (db *DB) SetPeerColor(idStr string, color int) error {
+	_, err := db.Exec(`UPDATE peers SET color=?, updated_at=? WHERE id_str=?`, color, now(), idStr)
+	return err
+}
+
 func (db *DB) DeleteTokensByUser(id uint) error {
 	_, err := db.Exec(`DELETE FROM user_tokens WHERE user_id=?`, id)
 	return err
@@ -402,7 +408,7 @@ func (db *DB) DeleteTokensByUser(id uint) error {
 
 // ---- 管理台设备 ----
 
-func (db *DB) SearchPeers(page, size int, keyword string) ([]*model.Peer, int, error) {
+func (db *DB) SearchPeers(page, size int, keyword string, filterUser, filterGroup uint, filterOnline *int) ([]*model.Peer, int, error) {
 	where := "WHERE 1=1"
 	args := []interface{}{}
 	if keyword != "" {
@@ -412,12 +418,29 @@ func (db *DB) SearchPeers(page, size int, keyword string) ([]*model.Peer, int, e
 			args = append(args, kw)
 		}
 	}
+	if filterUser > 0 {
+		where += " AND user_id=?"
+		args = append(args, filterUser)
+	}
+	if filterGroup > 0 {
+		where += " AND group_id=?"
+		args = append(args, filterGroup)
+	}
+	if filterOnline != nil {
+		if *filterOnline == 1 {
+			where += " AND last_online>?"
+			args = append(args, now()-180)
+		} else {
+			where += " AND (last_online=0 OR last_online<=?)"
+			args = append(args, now()-180)
+		}
+	}
 	var total int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM peers `+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
 	args = append(args, size, (page-1)*size)
-	rows, err := db.Query(`SELECT id,id_str,uuid,cpu,hostname,memory,os,username,version,user_id,last_online,last_online_ip,note,created_at,updated_at,group_id
+	rows, err := db.Query(`SELECT id,id_str,uuid,cpu,hostname,memory,os,username,version,user_id,last_online,last_online_ip,note,created_at,updated_at,group_id,color
 		FROM peers `+where+` ORDER BY last_online DESC LIMIT ? OFFSET ?`, args...)
 	if err != nil {
 		return nil, 0, err
@@ -427,7 +450,7 @@ func (db *DB) SearchPeers(page, size int, keyword string) ([]*model.Peer, int, e
 	for rows.Next() {
 		p := &model.Peer{}
 		if err := rows.Scan(&p.ID, &p.PeerID, &p.UUID, &p.CPU, &p.Hostname, &p.Memory, &p.Os,
-			&p.Username, &p.Version, &p.UserID, &p.LastOnline, &p.LastOnlineIP, &p.Note, &p.CreatedAt, &p.UpdatedAt, &p.GroupID); err != nil {
+			&p.Username, &p.Version, &p.UserID, &p.LastOnline, &p.LastOnlineIP, &p.Note, &p.CreatedAt, &p.UpdatedAt, &p.GroupID, &p.Color); err != nil {
 			return nil, 0, err
 		}
 		out = append(out, p)
@@ -447,7 +470,7 @@ func (db *DB) DeletePeer(idStr string) error {
 
 // ---- 管理台审计/日志查询 ----
 
-func (db *DB) SearchAuditConns(page, size int, keyword string) ([]*model.AuditConn, int, error) {
+func (db *DB) SearchAuditConns(page, size int, keyword string, dateFrom, dateTo int64) ([]*model.AuditConn, int, error) {
 	where := "WHERE 1=1"
 	args := []interface{}{}
 	if keyword != "" {
@@ -456,6 +479,14 @@ func (db *DB) SearchAuditConns(page, size int, keyword string) ([]*model.AuditCo
 		for i := 0; i < 4; i++ {
 			args = append(args, kw)
 		}
+	}
+	if dateFrom > 0 {
+		where += " AND created_at>=?"
+		args = append(args, dateFrom)
+	}
+	if dateTo > 0 {
+		where += " AND created_at<=?"
+		args = append(args, dateTo)
 	}
 	var total int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_conn `+where, args...).Scan(&total); err != nil {
@@ -480,7 +511,7 @@ func (db *DB) SearchAuditConns(page, size int, keyword string) ([]*model.AuditCo
 	return out, total, rows.Err()
 }
 
-func (db *DB) SearchAuditFiles(page, size int, keyword string) ([]*model.AuditFile, int, error) {
+func (db *DB) SearchAuditFiles(page, size int, keyword string, dateFrom, dateTo int64) ([]*model.AuditFile, int, error) {
 	where := "WHERE 1=1"
 	args := []interface{}{}
 	if keyword != "" {
@@ -489,6 +520,14 @@ func (db *DB) SearchAuditFiles(page, size int, keyword string) ([]*model.AuditFi
 		for i := 0; i < 3; i++ {
 			args = append(args, kw)
 		}
+	}
+	if dateFrom > 0 {
+		where += " AND created_at>=?"
+		args = append(args, dateFrom)
+	}
+	if dateTo > 0 {
+		where += " AND created_at<=?"
+		args = append(args, dateTo)
 	}
 	var total int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_file `+where, args...).Scan(&total); err != nil {
@@ -515,14 +554,36 @@ func (db *DB) SearchAuditFiles(page, size int, keyword string) ([]*model.AuditFi
 	return out, total, rows.Err()
 }
 
-func (db *DB) ListLoginLogs(page, size int) ([]map[string]interface{}, int, error) {
+func (db *DB) ListLoginLogs(page, size int, keyword string, userID uint, dateFrom, dateTo int64) ([]map[string]interface{}, int, error) {
+	where := "WHERE 1=1"
+	args := []interface{}{}
+	if keyword != "" {
+		where += " AND (u.username LIKE ? OR l.ip LIKE ? OR l.device_id LIKE ?)"
+		kw := "%" + keyword + "%"
+		for i := 0; i < 3; i++ {
+			args = append(args, kw)
+		}
+	}
+	if userID > 0 {
+		where += " AND l.user_id=?"
+		args = append(args, userID)
+	}
+	if dateFrom > 0 {
+		where += " AND l.created_at>=?"
+		args = append(args, dateFrom)
+	}
+	if dateTo > 0 {
+		where += " AND l.created_at<=?"
+		args = append(args, dateTo)
+	}
 	var total int
-	if err := db.QueryRow(`SELECT COUNT(*) FROM login_logs`).Scan(&total); err != nil {
+	if err := db.QueryRow(`SELECT COUNT(*) FROM login_logs l LEFT JOIN users u ON u.id=l.user_id `+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
+	qargs := append(append([]interface{}{}, args...), size, (page-1)*size)
 	rows, err := db.Query(`SELECT l.id,l.user_id,u.username,l.ip,l.client,l.device_id,l.uuid,l.platform,l.type,l.created_at
-		FROM login_logs l LEFT JOIN users u ON u.id=l.user_id
-		ORDER BY l.id DESC LIMIT ? OFFSET ?`, size, (page-1)*size)
+		FROM login_logs l LEFT JOIN users u ON u.id=l.user_id `+where+`
+		ORDER BY l.id DESC LIMIT ? OFFSET ?`, qargs...)
 	if err != nil {
 		return nil, 0, err
 	}

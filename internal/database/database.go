@@ -198,5 +198,11 @@ func migrate(db *sql.DB) error {
 			return fmt.Errorf("迁移失败: %w (sql=%s)", err, s)
 		}
 	}
+	// 增量迁移：已存在的库补列（忽略 duplicate column 错误）
+	for _, s := range []string{
+		`ALTER TABLE peers ADD COLUMN color INTEGER NOT NULL DEFAULT 0`,
+	} {
+		_, _ = db.Exec(s)
+	}
 	return nil
 }

@@ -320,3 +320,62 @@ body {
 body, .el-table, .el-form-item__label, .el-descriptions__label { color: var(--text-main); }
 
 h2, h3 { color: var(--text-main); }
+
+/* ===== 深色模式 ===== */
+html.dark {
+  --glass: rgba(30, 27, 48, .62);
+  --glass-strong: rgba(30, 27, 48, .82);
+  --glass-border: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, .3);
+  --text-main: #e8e6f0;
+  --text-sub: #a09ab8;
+  background: #14121f;
+}
+html.dark body {
+  background:
+    linear-gradient(160deg, rgba(236, 72, 153, .08) 0%, rgba(139, 92, 246, .12) 100%),
+    url('./assets/bg.jpg') center / cover no-repeat fixed,
+    #14121f;
+  color: var(--text-main);
+}
+html.dark .sidebar { background: rgba(24, 21, 38, .7); border-right-color: rgba(255,255,255,.1); }
+html.dark .topbar { background: rgba(24, 21, 38, .6); border-bottom-color: rgba(255,255,255,.1); }
+html.dark .nav-item:hover { background: rgba(255,255,255,.08); }
+html.dark .el-table { --el-table-header-bg-color: rgba(255,255,255,.06); --el-table-row-hover-bg-color: rgba(255,255,255,.08); --el-table-border-color: rgba(255,255,255,.1); }
+html.dark .el-table.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell { background: rgba(255,255,255,.04); }
+html.dark .el-input__wrapper, html.dark .el-textarea__inner { background: rgba(255,255,255,.06); }
+html.dark .el-dialog, html.dark .el-message-box { background: rgba(30,27,48,.9); }
+html.dark .el-popper.is-light { background: rgba(30,27,48,.92); color: var(--text-main); border-color: rgba(255,255,255,.12); }
+html.dark .el-descriptions { --el-descriptions-item-bordered-label-background: rgba(255,255,255,.06); }
+html.dark .quick-item { background: rgba(255,255,255,.06); }
+
+/* ===== 侧栏折叠 ===== */
+html.dark .el-table__cell, html.dark .el-descriptions__label { color: var(--text-main); }
+.sidebar.collapsed { width: 64px; }
+.sidebar.collapsed .brand { font-size: 0; padding: 20px 12px; }
+.sidebar.collapsed .brand .dot { display: block; }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 11px; }
+.sidebar.collapsed .nav-item span { display: none; }
+.sidebar.collapsed .sidebar-footer { font-size: 0; text-align: center; padding: 14px 0; }
+
+/* ===== 全局搜索 ===== */
+.cmd-search { position: fixed; top: 0; left: 0; right: 0; z-index: 3000; background: rgba(0,0,0,.35); display: flex; justify-content: center; padding-top: 12vh; }
+.cmd-box { width: 520px; max-width: 90vw; background: var(--glass-strong); backdrop-filter: blur(28px); border: 1px solid var(--glass-border); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.cmd-box input { width: 100%; border: none; outline: none; padding: 16px 20px; font-size: 15px; background: transparent; color: var(--text-main); }
+.cmd-result { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--glass-border); font-size: 14px; }
+.cmd-result:hover { background: rgba(168,85,247,.14); }
+
+/* ===== 登录页装饰 ===== */
+.auth-card { position: relative; overflow: hidden; }
+.auth-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--brand-grad); }
+.auth-logo { animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* ===== 统一动效 ===== */
+.el-button, .nav-item, .quick-item { animation-timing-function: ease; }
+.fade-enter-active, .fade-leave-active { transition: opacity .2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* ===== CSV 导出按钮组间距 ===== */
+.toolbar .el-button + .el-button { margin-left: 0; }
+
