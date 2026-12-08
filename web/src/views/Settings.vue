@@ -36,13 +36,9 @@
             <el-alert v-if="!form.deliver_key" :title="t('settings.deliverKeyOff')" type="warning"
               :closable="false" show-icon style="margin-bottom:14px" />
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-              <el-button @click="genQR">{{ t('settings.qr') }}</el-button>
               <el-button @click="runCheck" :loading="checking">{{ t('settings.check') }}</el-button>
             </div>
-            <div v-if="qrData" style="margin-top:14px;text-align:center">
-              <img :src="qrData" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:8px" />
-              <div style="color:var(--text-sub);font-size:12px;margin-top:6px">{{ t('settings.qrTip') }}</div>
-            </div>
+            <div class="scope-note">{{ t('settings.scopeNote') }}</div>
             <el-alert v-if="health" style="margin-top:14px" :type="healthOk ? 'success' : 'warning'" :closable="false">
               ID: {{ health.id_server }} · {{ t('dash.relayServer') }}: {{ health.relay_server }} · API: {{ health.api_server }}
             </el-alert>
@@ -89,7 +85,6 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import QRCode from 'qrcode'
 import { api } from '../api'
 
 const { t } = useI18n()
@@ -102,7 +97,7 @@ const form = reactive({
 })
 const openPanels = ref(['server'])
 const saving = ref(false); const testTo = ref(''); const passSet = ref(false)
-const qrData = ref(''); const health = ref(null); const checking = ref(false)
+const health = ref(null); const checking = ref(false)
 const smtpStep = computed(() => {
   let s = 0
   if (form.smtp.smtp_host) s = 1
@@ -131,14 +126,6 @@ async function copy(v) {
   try { await navigator.clipboard.writeText(v); ElMessage.success(t('settings.copied')) }
   catch { ElMessage.error(t('settings.copyFail')) }
 }
-async function genQR() {
-  // 关闭「下发公钥」时二维码里不带 key：客户端扫码导入后本地 key 为空，
-  // 登录态连接时就不会走 secure_tcp（规避开源版 hbbs 的 Failed to secure tcp）。
-  const key = form.deliver_key ? form.key : ''
-  const text = [form.id_server, form.relay_server, form.api_server, key].filter(Boolean).join('\n')
-  if (!text) { ElMessage.warning(t('settings.qrEmpty')); return }
-  qrData.value = await QRCode.toDataURL(text, { width: 360, margin: 1 })
-}
 async function runCheck() {
   checking.value = true
   try { health.value = await api.post('/admin/api/maintenance/health-check') }
@@ -165,3 +152,7 @@ async function sendTest() {
   catch (e) { ElMessage.error(e.message) }
 }
 </script>
+
+<style scoped>
+.scope-note { margin-top: 14px; font-size: 12px; line-height: 1.7; color: var(--text-sub); }
+</style>

@@ -27,20 +27,19 @@ type Admin struct {
 }
 
 type RustDesk struct {
-	// 下发到客户端的 /api/server-config（Web 客户端用），也用于运维页面展示。
+	// 只用于管理台展示、复制与连接自检；唯一对外读取它们的是官方 Web 客户端的
+	// /api/server-config（不推送给桌面/手机客户端）。
 	// JSON 标签必须与设置页前端读取的键一致（snake_case）。
 	IDServer    string `yaml:"id_server" json:"id_server"`
 	RelayServer string `yaml:"relay_server" json:"relay_server"`
 	APIServer   string `yaml:"api_server" json:"api_server"`
 	Key         string `yaml:"key" json:"key"`
-	// DeliverKey 是否把服务器公钥下发给客户端。
-	//   true （默认）：正常下发。主控端登录后客户端会走 secure_tcp 安全握手，
+	// DeliverKey 是否在 /api/server-config 中返回服务器公钥（仅影响 Web 客户端）。
+	//   true （默认）：Web 客户端会拿到 key，登录态连接走 secure_tcp 安全握手，
 	//                  需要 hbbs 支持签名 ID / token 校验（RustDesk Pro）；
-	//   false        ：下发空 key，legacy_secure 恒不成立，登录态也不会触发
-	//                  secure_tcp —— 开源版 hbbs 部署时用它规避
-	//                  「Failed to secure tcp / 登录后无法发起远程连接」。
-	// 代价：客户端失去服务器公钥的强校验；若 hbbs 以 -k 启动，客户端拿不到
-	// key 会连不上，需把 hbbs 的 -k 一起去掉。
+	//   false        ：返回空 key，legacy_secure 恒不成立，不再触发 secure_tcp ——
+	//                  开源版 hbbs 用它规避「Failed to secure tcp」。
+	// 注意：桌面/手机客户端使用本地配置，不受此开关影响。
 	DeliverKey bool `yaml:"deliver_key" json:"deliver_key"`
 }
 
@@ -80,7 +79,7 @@ func defaults() *Config {
 		Server:   Server{Host: "0.0.0.0", Port: 21114, Mode: "release"},
 		Database: Database{Path: "./data/raspro.db"},
 		Admin:    Admin{Password: "admin123"},
-		// 默认下发公钥（与官方行为一致）；开源版 hbbs 部署可在配置或设置页关掉。
+		// 默认返回公钥（与官方行为一致）；开源版 hbbs 部署可在配置或设置页关掉。
 		RustDesk: RustDesk{DeliverKey: true},
 		Security: Security{
 			LoginMaxAttempts: 10,

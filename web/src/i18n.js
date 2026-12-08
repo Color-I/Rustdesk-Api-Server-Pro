@@ -51,7 +51,7 @@ export const messages = {
       mismatch: '两次输入的密码不一致',
       usernameTip: '至少 2 个字符',
       done: '初始化完成，正在进入系统……',
-      serverTip: '以下地址与端口会下发给客户端，请按实际部署填写（不会预置默认端口）。',
+      serverTip: '以下地址与端口仅用于管理台展示与连接自检（官方 Web 客户端会读取其中的 id_server 与 key），不会推送到桌面/手机客户端。',
       idServer: 'ID 服务器', relayServer: '中继服务器', relayTip: '留空表示与 ID 服务器同机',
       apiServer: 'API 服务器', key: '服务器公钥（可选）', keyTip: 'hbbs 以 -k 启动时填写',
       port: '端口',
@@ -60,9 +60,9 @@ export const messages = {
       retention: '日志保留天数（0 = 永久）', registration: '开放自助注册（需要邮件）',
       advanced: '邮件与高级设置（可选）',
       needIdServer: '请填写 ID 服务器地址与端口', needApiServer: '请填写 API 服务器地址与端口',
-      deliverKey: '下发服务器公钥',
-      deliverKeyTip: '关闭后客户端拿不到公钥，登录态不会触发安全握手',
-      deliverKeyOff: '已关闭公钥下发：主控端登录后也能正常发起连接，但客户端不再校验服务器签名。请同步去掉 hbbs 启动参数中的 -k，否则客户端会连不上。'
+      deliverKey: '向 Web 客户端提供公钥',
+      deliverKeyTip: '仅影响 /api/server-config 返回的 key，不影响桌面/手机客户端',
+      deliverKeyOff: '已关闭：Web 客户端读到的 key 为空，登录后不再触发 secure_tcp 安全握手（规避开源 hbbs 的验证失败）。桌面/手机客户端用本地配置，不受此开关影响，需要你自行清空其 key；若 hbbs 以 -k 启动，需同步去掉 -k。'
     },
     dash: {
       users: '用户数', peers: '设备总数', online: '在线设备', todayConns: '今日连接审计',
@@ -105,7 +105,7 @@ export const messages = {
       dist: '登录来源分布', suspicious: '可疑 IP（24h）', count: '次数',
       noSuspicious: '暂无可疑登录', abnormal: '异常' },
     settings: {
-      title: '服务器设置', saveTip: '保存后立即生效（客户端配置下发接口同步更新）',
+      title: '服务器设置', saveTip: '保存后立即生效，仪表盘、连接自检与 Web 客户端读取接口同步更新',
       serverInfo: '服务器信息', healthTitle: '连接自检结果', saved: '已保存',
       retention: '日志保留天数（0 = 永久保留，自动清理每小时执行）',
       registration: '开放自助注册（需要邮件）',
@@ -114,11 +114,11 @@ export const messages = {
       passKept: '已保存，留空或保持掩码表示不修改', passEmpty: '未设置',
       testMail: '发送测试邮件', testTo: '收件邮箱', mailSent: '测试邮件已发送',
       copy: '复制', copied: '已复制', copyFail: '复制失败',
-      qr: '生成配置二维码', qrTip: '扫码快速获取服务器配置', qrEmpty: '请先填写服务器配置',
+      scopeNote: '以上地址仅用于本页展示、复制与「连接自检」，不会推送到桌面/手机客户端。唯一对外读取它们的是官方 Web 客户端接口 /api/server-config（返回 id_server 与 key）。',
       check: '连接自检', advanced: '高级设置',
-      deliverKey: '下发服务器公钥',
-      deliverKeyTip: '关闭后客户端拿不到公钥，登录态不会触发安全握手',
-      deliverKeyOff: '已关闭公钥下发：主控端登录后也能正常发起连接，但客户端不再校验服务器签名。请同步去掉 hbbs 启动参数中的 -k，否则客户端会连不上。',
+      deliverKey: '向 Web 客户端提供公钥',
+      deliverKeyTip: '仅影响 /api/server-config 返回的 key，不影响桌面/手机客户端',
+      deliverKeyOff: '已关闭：Web 客户端读到的 key 为空，登录后不再触发 secure_tcp 安全握手（规避开源 hbbs 的验证失败）。桌面/手机客户端用本地配置，不受此开关影响，需要你自行清空其 key；若 hbbs 以 -k 启动，需同步去掉 -k。',
       smtpStep1: '服务器', smtpStep2: '账号', smtpStep3: '发件人'
     },
     auto: { refresh: '自动刷新（30 秒）' },
@@ -172,7 +172,7 @@ export const messages = {
       mismatch: 'Passwords do not match',
       usernameTip: 'At least 2 characters',
       done: 'Initialized. Entering console…',
-      serverTip: 'These addresses and ports are handed to clients — fill them as actually deployed (no default ports are preset).',
+      serverTip: 'These values are only used for console display and the health check (the official web client reads id_server and key). Nothing is pushed to desktop or mobile clients.',
       idServer: 'ID Server', relayServer: 'Relay Server', relayTip: 'Leave empty to use the ID host',
       apiServer: 'API Server', key: 'Server public key (optional)', keyTip: 'Fill when hbbs starts with -k',
       port: 'Port',
@@ -181,9 +181,9 @@ export const messages = {
       retention: 'Log retention days (0 = forever)', registration: 'Enable self-service registration (needs mail)',
       advanced: 'Mail & advanced settings (optional)',
       needIdServer: 'ID server host and port are required', needApiServer: 'API server host and port are required',
-      deliverKey: 'Deliver server public key',
-      deliverKeyTip: 'When off, clients get no key and skip the secure handshake',
-      deliverKeyOff: 'Public key delivery is off: signed-in controllers can connect again, but clients no longer verify server signatures. Also remove -k from the hbbs command line, otherwise clients fail to connect.'
+      deliverKey: 'Expose public key to the web client',
+      deliverKeyTip: 'Only affects the key returned by /api/server-config; desktop and mobile clients are untouched',
+      deliverKeyOff: 'Off: the web client receives an empty key and skips the secure_tcp handshake (works around open-source hbbs). Desktop and mobile clients keep their local config and are unaffected — clear their local key yourself, and drop -k from hbbs if it was used.'
     },
     dash: {
       users: 'Users', peers: 'Devices', online: 'Online devices', todayConns: "Today's connections",
@@ -226,7 +226,7 @@ export const messages = {
       dist: 'Login source distribution', suspicious: 'Suspicious IPs (24h)', count: 'Count',
       noSuspicious: 'No suspicious logins', abnormal: 'Abnormal' },
     settings: {
-      title: 'Server Settings', saveTip: 'Takes effect immediately; server-config API updates too',
+      title: 'Server Settings', saveTip: 'Takes effect immediately across the dashboard, health check and the web client endpoint',
       serverInfo: 'Server Info', healthTitle: 'Health Check Result', saved: 'Saved',
       retention: 'Log retention days (0 = keep forever; cleanup runs hourly)',
       registration: 'Enable self-service registration (requires mail)',
@@ -235,11 +235,11 @@ export const messages = {
       passKept: 'Saved; leave masked or empty to keep unchanged', passEmpty: 'Not set',
       testMail: 'Send test email', testTo: 'To mailbox', mailSent: 'Test email sent',
       copy: 'Copy', copied: 'Copied', copyFail: 'Copy failed',
-      qr: 'Generate config QR', qrTip: 'Scan to get server config', qrEmpty: 'Fill server config first',
+      scopeNote: 'These values are only for display, copy and the health check. Nothing is pushed to desktop or mobile clients — the only consumer is the official web client endpoint /api/server-config (returns id_server and key).',
       check: 'Health check', advanced: 'Advanced',
-      deliverKey: 'Deliver server public key',
-      deliverKeyTip: 'When off, clients get no key and skip the secure handshake',
-      deliverKeyOff: 'Public key delivery is off: signed-in controllers can connect again, but clients no longer verify server signatures. Also remove -k from the hbbs command line, otherwise clients fail to connect.',
+      deliverKey: 'Expose public key to the web client',
+      deliverKeyTip: 'Only affects the key returned by /api/server-config; desktop and mobile clients are untouched',
+      deliverKeyOff: 'Off: the web client receives an empty key and skips the secure_tcp handshake (works around open-source hbbs). Desktop and mobile clients keep their local config and are unaffected — clear their local key yourself, and drop -k from hbbs if it was used.',
       smtpStep1: 'Server', smtpStep2: 'Account', smtpStep3: 'Sender'
     },
     auto: { refresh: 'Auto refresh (30s)' },

@@ -15,7 +15,8 @@ import (
 func jsonUnmarshal(b []byte, v interface{}) { _ = json.Unmarshal(b, v) }
 
 // WebClient Web 客户端支持：
-// server-config 下发连接信息；静态托管 data/webclient/ 目录。
+// server-config 向官方 Web 客户端提供连接信息；静态托管 data/webclient/ 目录。
+// 注意：这里只服务 Web 客户端，桌面/手机客户端不调用本接口。
 type WebClient struct {
 	DB    *database.DB
 	Cfg   *config.Config
@@ -23,8 +24,8 @@ type WebClient struct {
 	WebClientDir string
 }
 
-// deliveredKey 下发给客户端的公钥。
-// DeliverKey 关闭时返回空串：客户端拿不到 key，登录后不会触发 secure_tcp
+// deliveredKey 返回给 Web 客户端的公钥。
+// DeliverKey 关闭时返回空串：Web 客户端拿不到 key，登录后不会触发 secure_tcp
 // 安全握手，规避开源版 hbbs 上的「Failed to secure tcp」。
 func (w *WebClient) deliveredKey() string {
 	if !w.Cfg.RustDesk.DeliverKey {

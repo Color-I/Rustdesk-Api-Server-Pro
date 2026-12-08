@@ -110,7 +110,7 @@ RustDesk 客户端 → ID/中继服务器：
 | POST /api/forgot-password、/api/reset-password | 忘记密码（SMTP） |
 | POST /api/register/send-code、/api/register | 自助注册（邮箱验证码，管理台开关） |
 | POST /api/oidc/auth、auth-query、callback | OIDC/OAuth 单点登录，未配置时返回明确错误 |
-| GET /api/server-config、/api/server-config-v2 | Web 客户端配置下发 |
+| POST /api/server-config、/api/server-config-v2 | 供官方 Web 客户端读取服务器信息（桌面/手机客户端不调用） |
 
 ### 🖥️ 管理后台
 
@@ -118,7 +118,7 @@ RustDesk 客户端 → ID/中继服务器：
 - 👥 **用户管理**：增删改、启用禁用、重置密码（自动吊销全部令牌）
 - 💻 **设备管理**：搜索、备注、删除、在线状态、30 秒刷新、归组
 - 📖 **共享地址簿**：集合 CRUD + 授权规则（只读/读写/完全控制），被授权人客户端可见
-- 📁 **设备分组**：分组 CRUD、按组下发
+- 📁 **设备分组**：分组 CRUD、按组批量归组
 - 🔍 **审计/日志**：连接/文件/登录审计，分页搜索；保留天数 0 为永久，每小时清理过期日志/令牌/验证码
 - ⚙️ **服务器设置**：ID/中继/API 地址与公钥、注册开关、SMTP 测试
 
@@ -132,7 +132,7 @@ RustDesk 客户端 → ID/中继服务器：
 |---|---|
 | RASPRO_SERVER_PORT | 监听端口（默认 **21114**） |
 | RASPRO_DB_PATH | SQLite 路径（默认 ./data/raspro.db） |
-| RASPRO_ID_SERVER / RASPRO_RELAY_SERVER / RASPRO_API_SERVER / RASPRO_KEY | 服务器信息下发 |
+| RASPRO_ID_SERVER / RASPRO_RELAY_SERVER / RASPRO_API_SERVER / RASPRO_KEY | 服务器信息（展示 / 连接自检 / Web 客户端读取） |
 | RASPRO_TOKEN_DAYS | 令牌有效期天数（默认 30，滑动续期） |
 
 OIDC 提供方在 config.yaml 的 `oidc.providers` 配置（Keycloak/Authentik/Auth0 等）。
@@ -154,7 +154,7 @@ OIDC 提供方在 config.yaml 的 `oidc.providers` 配置（Keycloak/Authentik/A
 ## ❓ 六、常见问题
 
 **设备总数/在线数为 0？**
-建档只在客户端上报 sysinfo 时发生；心跳会对未知设备下发 `sysinfo` 触发重报（约 30 秒）。长时间为 0 时检查：
+建档只在客户端上报 sysinfo 时发生；心跳会在响应里回一个空 `sysinfo` 让客户端重报（约 30 秒）。长时间为 0 时检查：
 ```bash
 docker logs raspro --tail 100 2>&1 | grep -E "sysinfo|heartbeat"
 ```

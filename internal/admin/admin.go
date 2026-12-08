@@ -66,7 +66,7 @@ type setupForm struct {
 	RetentionDays string `json:"retention_days"`
 	// EnableRegistration 开放自助注册（可选）
 	EnableRegistration bool `json:"enable_registration"`
-	// DeliverKey 是否向客户端下发服务器公钥（nil 表示沿用默认 true）
+	// DeliverKey 是否在 /api/server-config 中返回服务器公钥（nil 表示沿用默认 true）
 	DeliverKey *bool `json:"deliver_key"`
 }
 
@@ -136,8 +136,8 @@ func (a *Admin) storeSMTP(m map[string]string) {
 	}
 }
 
-// setDeliverKey 保存「是否下发服务器公钥」开关并热更新内存配置。
-// 关闭后客户端拿不到 key，登录态不会触发 secure_tcp（适配开源版 hbbs）。
+// setDeliverKey 保存「是否向 Web 客户端返回服务器公钥」开关并热更新内存配置。
+// 关闭后 Web 客户端拿到空 key，登录态不再触发 secure_tcp（适配开源版 hbbs）。
 func (a *Admin) setDeliverKey(v bool) {
 	a.Cfg.RustDesk.DeliverKey = v
 	s := "0"
