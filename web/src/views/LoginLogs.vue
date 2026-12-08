@@ -25,7 +25,7 @@
         <div class="spacer"></div>
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
       </div>
-      <el-table v-resizable :data="rows" v-loading="loading" stripe>
+      <el-table ref="tableRef" border :tooltip-options="{ appendTo: 'body' }" :data="rows" v-loading="loading" stripe @header-dragend="onHeaderDragend">
         <el-table-column prop="username" :label="t('logs.user')" width="140" show-overflow-tooltip />
         <el-table-column :label="t('logs.ip')" width="140">
           <template #default="{ row }">
@@ -52,6 +52,10 @@ import { useI18n } from 'vue-i18n'
 import EChart from '../components/EChart.vue'
 import { api } from '../api'
 import { exportCSV } from '../export'
+import { useColumnWidth } from '../composables/useColumnWidth'
+
+const tableRef = ref()
+const { onHeaderDragend } = useColumnWidth(tableRef, 'loginlogs')
 
 const { t } = useI18n()
 const rows = ref([]); const total = ref(0); const page = ref(1); const pageSize = 20

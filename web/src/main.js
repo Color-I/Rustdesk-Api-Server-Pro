@@ -6,12 +6,10 @@ import enLocale from 'element-plus/es/locale/lang/en'
 import App from './App.vue'
 import router from './router'
 import i18n from './i18n'
-import { resizable } from './directives/resizable'
 import './theme'
 import './style.css'
 
 const app = createApp(App)
-app.directive('resizable', resizable)
 
 // Element Plus 组件库语言跟随 vue-i18n
 app.use(i18n)

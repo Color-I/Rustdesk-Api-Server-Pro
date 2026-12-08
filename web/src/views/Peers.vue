@@ -23,7 +23,7 @@
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
         <el-switch v-model="autoRefresh" :active-text="t('auto.refresh')" @change="toggleAuto" />
       </div>
-      <el-table v-resizable :data="rows" v-loading="loading" stripe @selection-change="v => selected = v" @row-dblclick="openDetail">
+      <el-table ref="tableRef" border :tooltip-options="{ appendTo: 'body' }" :data="rows" v-loading="loading" stripe @header-dragend="onHeaderDragend" @selection-change="v => selected = v" @row-dblclick="openDetail">
         <el-table-column type="selection" width="44" />
         <el-table-column prop="id" :label="t('peers.peerId')" min-width="120">
           <template #default="{ row }">
@@ -122,6 +122,10 @@ import { useI18n } from 'vue-i18n'
 import { ArrowDown } from '@element-plus/icons-vue'
 import { api } from '../api'
 import { exportCSV } from '../export'
+import { useColumnWidth } from '../composables/useColumnWidth'
+
+const tableRef = ref()
+const { onHeaderDragend } = useColumnWidth(tableRef, 'peers')
 
 const { t } = useI18n()
 const colors = ['#ef4444', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6', '#ec4899', '#64748b']

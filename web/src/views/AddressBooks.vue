@@ -6,7 +6,7 @@
         <div class="spacer"></div>
         <el-button type="primary" @click="newCol">{{ t('ab.newCol') }}</el-button>
       </div>
-      <el-table v-resizable :data="cols" v-loading="loading" stripe @row-dblclick="openRules">
+      <el-table ref="tableRef" border :tooltip-options="{ appendTo: 'body' }" :data="cols" v-loading="loading" stripe @header-dragend="onHeaderDragend" @row-dblclick="openRules">
         <el-table-column prop="id" label="ID" width="70" />
         <el-table-column prop="name" :label="t('ab.name')" min-width="160" show-overflow-tooltip />
         <el-table-column :label="t('ab.owner')" min-width="140">
@@ -92,6 +92,10 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { api } from '../api'
+import { useColumnWidth } from '../composables/useColumnWidth'
+
+const tableRef = ref()
+const { onHeaderDragend } = useColumnWidth(tableRef, 'addressbooks')
 
 const { t } = useI18n()
 const cols = ref([]); const rules = ref([]); const users = ref([]); const loading = ref(false)

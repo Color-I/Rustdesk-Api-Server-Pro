@@ -149,14 +149,13 @@ body {
 .topbar .title { font-size: 16px; font-weight: 700; color: var(--text-main); }
 .topbar .spacer { flex: 1; }
 
-/* 滚动容器：提升为独立合成层，避免滚动时毛玻璃卡片反复重绘闪烁 */
+/* 滚动容器：避免滚动时毛玻璃反复重绘。
+   注意：这里绝对不能用 transform / filter —— 会给后代 position:fixed 的
+   弹层（如 el-table 溢出 tooltip、下拉菜单）创建新包含块，导致定位错乱、弹不出来。 */
 .content {
   flex: 1;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  will-change: scroll-position;
-  backface-visibility: hidden;
-  transform: translateZ(0);
 }
 
 /* ===== 仪表盘 ===== */
@@ -421,38 +420,25 @@ html.dark .mascot { opacity: .78; }
 .fixed-right-cell .el-button + .el-button { margin-left: 0; }
 
 /* ===== 单元格溢出提示：hover 显示完整内容 ===== */
-.el-table .el-tooltip__trigger,
-.el-table .cell { overflow: hidden; text-overflow: ellipsis; }
-/* tooltip 弹层加宽、自动换行，长文本完整展示 */
-.el-popper.is-light.el-tooltip__popper { max-width: 460px !important; }
-.el-tooltip__popper .el-tooltip__content,
-.el-popper__inner { white-space: normal !important; word-break: break-word; line-height: 1.5; }
+/* 只加宽 tooltip 弹层，精确用 role=tooltip 命中，避免误伤下拉菜单 */
+.el-popper[role="tooltip"] {
+  max-width: 460px !important;
+}
+.el-popper[role="tooltip"] .el-popper__inner,
+.el-popper[role="tooltip"] .el-tooltip__content {
+  white-space: normal !important;
+  word-break: break-word;
+  line-height: 1.5;
+}
 
-/* ===== 列宽拖拽手柄 ===== */
-.el-table th.el-table__cell { position: relative; }
-.col-resize-handle {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 8px;
-  cursor: col-resize;
-  z-index: 3;
-}
-.col-resize-handle::after {
-  content: '';
-  position: absolute;
-  right: 3px;
-  top: 22%;
-  bottom: 22%;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--brand);
-  opacity: 0;
-  transition: opacity .15s;
-}
-.col-resize-handle:hover::after { opacity: .85; }
-.col-resize-handle:hover { background: rgba(236, 72, 153, .06); }
+/* ===== 表格列宽拖拽（Element Plus 原生：border 是开关，表头边缘可拖动） ===== */
+/* border 仅作为拖拽能力开关；纵向网格线设为透明，保持原本无边框的清爽观感 */
+.el-table--border .el-table__cell { border-right-color: transparent !important; }
+.el-table--border .el-table__inner-wrapper::before,
+.el-table--border .el-table__inner-wrapper::after { background-color: transparent; }
+.el-table--border::before, .el-table--border::after { background-color: transparent; }
+/* 拖拽时跟随的竖线：品牌粉，便于看清落点 */
+.el-table__column-resize-proxy { border-left: 2px solid var(--brand) !important; }
 
 /* ===== 折叠面板融入毛玻璃卡片（去掉白底、补足间距） ===== */
 .el-collapse { border: none; }

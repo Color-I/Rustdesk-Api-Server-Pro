@@ -22,7 +22,7 @@
         <div class="spacer"></div>
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
       </div>
-      <el-table v-resizable :data="rows" v-loading="loading" stripe>
+      <el-table ref="tableRef" border :tooltip-options="{ appendTo: 'body' }" :data="rows" v-loading="loading" stripe @header-dragend="onHeaderDragend">
         <el-table-column prop="peer_id" :label="t('audit.peerId')" min-width="110" show-overflow-tooltip />
         <el-table-column prop="from_peer" :label="t('audit.fromPeer')" min-width="110" show-overflow-tooltip />
         <el-table-column prop="ip" :label="t('audit.ip')" width="130" show-overflow-tooltip />
@@ -45,6 +45,10 @@ import { useI18n } from 'vue-i18n'
 import EChart from '../components/EChart.vue'
 import { api } from '../api'
 import { exportCSV } from '../export'
+import { useColumnWidth } from '../composables/useColumnWidth'
+
+const tableRef = ref()
+const { onHeaderDragend } = useColumnWidth(tableRef, 'auditfile')
 
 const { t } = useI18n()
 const rows = ref([]); const total = ref(0); const page = ref(1); const pageSize = 20

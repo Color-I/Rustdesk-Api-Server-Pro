@@ -13,7 +13,7 @@
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
         <el-button type="primary" @click="openNew">{{ t('common.create') }}</el-button>
       </div>
-      <el-table v-resizable :data="rows" v-loading="loading" stripe @selection-change="v => selected = v">
+      <el-table ref="tableRef" border :tooltip-options="{ appendTo: 'body' }" :data="rows" v-loading="loading" stripe @header-dragend="onHeaderDragend" @selection-change="v => selected = v">
         <el-table-column type="selection" width="44" />
         <el-table-column prop="id" label="ID" width="70" />
         <el-table-column prop="username" :label="t('users.username')" min-width="110" show-overflow-tooltip />
@@ -102,6 +102,10 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { api } from '../api'
 import { exportCSV } from '../export'
+import { useColumnWidth } from '../composables/useColumnWidth'
+
+const tableRef = ref()
+const { onHeaderDragend } = useColumnWidth(tableRef, 'users')
 
 const { t } = useI18n()
 const rows = ref([]); const total = ref(0); const page = ref(1); const pageSize = 20

@@ -11,7 +11,7 @@
         </el-select>
         <el-button type="primary" @click="newGroup">{{ t('groups.newName') }}</el-button>
       </div>
-      <el-table v-resizable :data="sorted" v-loading="loading" stripe>
+      <el-table ref="tableRef" border :tooltip-options="{ appendTo: 'body' }" :data="sorted" v-loading="loading" stripe @header-dragend="onHeaderDragend">
         <el-table-column prop="id" label="ID" width="70" />
         <el-table-column :label="t('groups.name')" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
@@ -38,6 +38,10 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { api } from '../api'
+import { useColumnWidth } from '../composables/useColumnWidth'
+
+const tableRef = ref()
+const { onHeaderDragend } = useColumnWidth(tableRef, 'groups')
 
 const { t } = useI18n()
 const groups = ref([])
