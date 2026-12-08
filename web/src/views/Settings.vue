@@ -18,7 +18,7 @@
               </template></el-input>
             </el-form-item>
             <el-form-item :label="t('dash.apiServer')">
-              <el-input v-model="form.api_server" placeholder="http://host:21115"><template #append>
+              <el-input v-model="form.api_server" placeholder="http://host:21114"><template #append>
                 <el-button @click="copy(form.api_server)">{{ t('settings.copy') }}</el-button>
               </template></el-input>
             </el-form-item>
@@ -67,9 +67,10 @@
         </el-collapse-item>
       </el-collapse>
 
-      <div style="display:flex;gap:10px;margin-top:20px">
+      <div style="display:flex;gap:10px;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--glass-border);flex-wrap:wrap">
         <el-button type="primary" :loading="saving" @click="save">{{ t('common.save') }}</el-button>
-        <el-input v-model="testTo" :placeholder="t('settings.testTo')" style="width:240px" />
+        <div style="flex:1"></div>
+        <el-input v-model="testTo" :placeholder="t('settings.testTo')" style="width:220px" />
         <el-button @click="sendTest">{{ t('settings.testMail') }}</el-button>
       </div>
     </div>

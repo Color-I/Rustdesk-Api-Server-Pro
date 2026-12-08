@@ -11,9 +11,9 @@
         </el-select>
         <el-button type="primary" @click="newGroup">{{ t('groups.newName') }}</el-button>
       </div>
-      <el-table :data="sorted" v-loading="loading" stripe>
+      <el-table v-resizable :data="sorted" v-loading="loading" stripe>
         <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column :label="t('groups.name')" min-width="180">
+        <el-table-column :label="t('groups.name')" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="color-dot" :style="{ background: groupColor(row.id) }"></span>{{ row.name }}
           </template>

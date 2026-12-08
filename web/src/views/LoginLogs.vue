@@ -25,16 +25,16 @@
         <div class="spacer"></div>
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
       </div>
-      <el-table :data="rows" v-loading="loading" stripe>
-        <el-table-column prop="username" :label="t('logs.user')" width="140" />
+      <el-table v-resizable :data="rows" v-loading="loading" stripe>
+        <el-table-column prop="username" :label="t('logs.user')" width="140" show-overflow-tooltip />
         <el-table-column :label="t('logs.ip')" width="140">
           <template #default="{ row }">
             <span>{{ row.ip }}</span>
             <el-tag v-if="isSuspicious(row.ip)" type="danger" size="small" style="margin-left:6px">{{ t('logs.abnormal') }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="platform" :label="t('logs.platform')" width="120" />
-        <el-table-column prop="device_id" :label="t('logs.deviceId')" min-width="120" />
+        <el-table-column prop="platform" :label="t('logs.platform')" width="120" show-overflow-tooltip />
+        <el-table-column prop="device_id" :label="t('logs.deviceId')" min-width="120" show-overflow-tooltip />
         <el-table-column :label="t('logs.time')" width="160">
           <template #default="{ row }">{{ fmt(row.created_at) }}</template>
         </el-table-column>

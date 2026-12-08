@@ -6,9 +6,9 @@
         <div class="spacer"></div>
         <el-button type="primary" @click="newCol">{{ t('ab.newCol') }}</el-button>
       </div>
-      <el-table :data="cols" v-loading="loading" stripe @row-dblclick="openRules">
+      <el-table v-resizable :data="cols" v-loading="loading" stripe @row-dblclick="openRules">
         <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="name" :label="t('ab.name')" min-width="160" />
+        <el-table-column prop="name" :label="t('ab.name')" min-width="160" show-overflow-tooltip />
         <el-table-column :label="t('ab.owner')" min-width="140">
           <template #default="{ row }">{{ userName(row.user_id) }}</template>
         </el-table-column>

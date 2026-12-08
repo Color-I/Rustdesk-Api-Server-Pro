@@ -149,7 +149,15 @@ body {
 .topbar .title { font-size: 16px; font-weight: 700; color: var(--text-main); }
 .topbar .spacer { flex: 1; }
 
-.content { flex: 1; overflow: auto; }
+/* 滚动容器：提升为独立合成层，避免滚动时毛玻璃卡片反复重绘闪烁 */
+.content {
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
 
 /* ===== 仪表盘 ===== */
 .stat-grid {
@@ -378,4 +386,96 @@ html.dark .el-table__cell, html.dark .el-descriptions__label { color: var(--text
 
 /* ===== CSV 导出按钮组间距 ===== */
 .toolbar .el-button + .el-button { margin-left: 0; }
+
+/* ===== 右下角二次元看板娘 ===== */
+.mascot {
+  position: fixed;
+  right: 8px;
+  bottom: 0;
+  height: 46vh;
+  max-height: 420px;
+  min-height: 240px;
+  width: auto;
+  z-index: 100;
+  pointer-events: none;
+  user-select: none;
+  /* 提升为独立合成层：transform 动画不再触发整页重绘，消除滚动到底部的闪烁 */
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  animation: mascot-float 5s ease-in-out infinite;
+}
+/* 用 translate3d 走 GPU，避免 drop-shadow 逐帧重算；阴影改为静态 text-shadow 无关的轻量投影 */
+@keyframes mascot-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+html.dark .mascot { opacity: .78; }
+@media (max-width: 1100px) { .mascot { height: 34vh; opacity: .7; } }
+@media (max-width: 768px) { .mascot { display: none; } }
+
+/* ===== 表格操作列：按钮紧凑对齐、不换行 ===== */
+.el-table .cell { white-space: nowrap; }
+.fixed-right-cell { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; justify-content: flex-start; }
+.fixed-right-cell .el-button { margin: 0; padding: 5px 7px; }
+.fixed-right-cell .el-button + .el-button { margin-left: 0; }
+
+/* ===== 单元格溢出提示：hover 显示完整内容 ===== */
+.el-table .el-tooltip__trigger,
+.el-table .cell { overflow: hidden; text-overflow: ellipsis; }
+/* tooltip 弹层加宽、自动换行，长文本完整展示 */
+.el-popper.is-light.el-tooltip__popper { max-width: 460px !important; }
+.el-tooltip__popper .el-tooltip__content,
+.el-popper__inner { white-space: normal !important; word-break: break-word; line-height: 1.5; }
+
+/* ===== 列宽拖拽手柄 ===== */
+.el-table th.el-table__cell { position: relative; }
+.col-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 3;
+}
+.col-resize-handle::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  top: 22%;
+  bottom: 22%;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--brand);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.col-resize-handle:hover::after { opacity: .85; }
+.col-resize-handle:hover { background: rgba(236, 72, 153, .06); }
+
+/* ===== 折叠面板融入毛玻璃卡片（去掉白底、补足间距） ===== */
+.el-collapse { border: none; }
+.el-collapse-item__header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  color: var(--text-main) !important;
+  font-weight: 600;
+  height: 46px;
+  padding: 0 4px;
+}
+.el-collapse-item__wrap { background: transparent !important; border-bottom: none !important; }
+.el-collapse-item__content {
+  background: transparent !important;
+  color: var(--text-main) !important;
+  padding: 18px 4px 10px !important;
+}
+/* 表单项上下留白、标签与控件间距 */
+.el-form--label-top .el-form-item { margin-bottom: 18px; }
+.el-form-item__label { padding-bottom: 8px !important; font-weight: 500; color: var(--text-main) !important; }
+.el-form-item { margin-bottom: 18px; }
+/* 设置页卡片内的说明文字与控件之间留白 */
+.card-box .el-alert { margin-top: 16px !important; }
+html.dark .el-collapse-item__header,
+html.dark .el-collapse-item__content { color: var(--text-main) !important; }
 

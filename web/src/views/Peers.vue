@@ -23,7 +23,7 @@
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
         <el-switch v-model="autoRefresh" :active-text="t('auto.refresh')" @change="toggleAuto" />
       </div>
-      <el-table :data="rows" v-loading="loading" stripe @selection-change="v => selected = v" @row-dblclick="openDetail">
+      <el-table v-resizable :data="rows" v-loading="loading" stripe @selection-change="v => selected = v" @row-dblclick="openDetail">
         <el-table-column type="selection" width="44" />
         <el-table-column prop="id" :label="t('peers.peerId')" min-width="120">
           <template #default="{ row }">
@@ -31,10 +31,10 @@
             <el-button link type="primary" @click="openDetail(row)">{{ row.id }}</el-button>
           </template>
         </el-table-column>
-        <el-table-column prop="hostname" :label="t('peers.hostname')" min-width="130" />
-        <el-table-column prop="os" :label="t('peers.os')" width="100" />
-        <el-table-column prop="username" :label="t('peers.username')" min-width="100" />
-        <el-table-column prop="version" :label="t('peers.version')" width="90" />
+        <el-table-column prop="hostname" :label="t('peers.hostname')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="os" :label="t('peers.os')" width="110" show-overflow-tooltip />
+        <el-table-column prop="username" :label="t('peers.username')" min-width="90" show-overflow-tooltip />
+        <el-table-column prop="version" :label="t('peers.version')" width="80" />
         <el-table-column :label="t('peers.owner')" width="120">
           <template #default="{ row }">
             <el-button link type="primary" size="small" @click="openOwner(row)">{{ ownerName(row.user_id) }}</el-button>
@@ -45,29 +45,31 @@
             <el-tag :type="online(row) ? 'success' : 'info'" size="small">{{ online(row) ? t('status.online') : t('status.offline') }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="last_online_ip" :label="t('peers.ip')" width="125" />
+        <el-table-column prop="last_online_ip" :label="t('peers.ip')" width="125" show-overflow-tooltip />
         <el-table-column :label="t('peers.lastOnline')" width="160">
           <template #default="{ row }">{{ fmt(row.last_online_time) }}</template>
         </el-table-column>
         <el-table-column :label="t('groups.title')" width="110">
           <template #default="{ row }">{{ groupName(row.group_id) }}</template>
         </el-table-column>
-        <el-table-column :label="t('common.actions')" width="230" fixed="right">
+        <el-table-column :label="t('common.actions')" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="editNote(row)">{{ t('common.note') }}</el-button>
-            <el-dropdown trigger="click">
-              <el-button size="small">{{ t('peers.tag') }}<el-icon style="margin-left:4px"><ArrowDown /></el-icon></el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item v-for="(c, i) in colors" :key="c" @click="setColor(row, i + 1)">
-                    <span class="color-dot" :style="{ background: c }"></span>{{ t('peers.color') + ' ' + (i + 1) }}
-                  </el-dropdown-item>
-                  <el-dropdown-item divided @click="setColor(row, 0)">{{ t('peers.noColor') }}</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            <el-button size="small" @click="assign(row)">{{ t('groups.assign') }}</el-button>
-            <el-button size="small" type="danger" @click="del(row)">{{ t('common.delete') }}</el-button>
+            <div class="fixed-right-cell">
+              <el-button link type="primary" size="small" @click="editNote(row)">{{ t('common.note') }}</el-button>
+              <el-dropdown trigger="click">
+                <el-button link type="primary" size="small">{{ t('peers.tag') }}<el-icon style="margin-left:2px"><ArrowDown /></el-icon></el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item v-for="(c, i) in colors" :key="c" @click="setColor(row, i + 1)">
+                      <span class="color-dot" :style="{ background: c }"></span>{{ t('peers.color') + ' ' + (i + 1) }}
+                    </el-dropdown-item>
+                    <el-dropdown-item divided @click="setColor(row, 0)">{{ t('peers.noColor') }}</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+              <el-button link type="primary" size="small" @click="assign(row)">{{ t('groups.assign') }}</el-button>
+              <el-button link type="danger" size="small" @click="del(row)">{{ t('common.delete') }}</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>

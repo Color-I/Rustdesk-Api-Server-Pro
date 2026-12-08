@@ -86,7 +86,7 @@ export const messages = {
       noSuspicious: '暂无可疑登录', abnormal: '异常' },
     settings: {
       title: '服务器设置', saveTip: '保存后立即生效（客户端配置下发接口同步更新）',
-      saved: '已保存',
+      serverInfo: '服务器信息', healthTitle: '连接自检结果', saved: '已保存',
       retention: '日志保留天数（0 = 永久保留，自动清理每小时执行）',
       registration: '开放自助注册（需要邮件）',
       smtpTitle: 'SMTP 邮件设置', smtpHost: 'SMTP 主机', smtpPort: '端口（465=SSL）',
@@ -184,7 +184,7 @@ export const messages = {
       noSuspicious: 'No suspicious logins', abnormal: 'Abnormal' },
     settings: {
       title: 'Server Settings', saveTip: 'Takes effect immediately; server-config API updates too',
-      saved: 'Saved',
+      serverInfo: 'Server Info', healthTitle: 'Health Check Result', saved: 'Saved',
       retention: 'Log retention days (0 = keep forever; cleanup runs hourly)',
       registration: 'Enable self-service registration (requires mail)',
       smtpTitle: 'SMTP Mail Settings', smtpHost: 'SMTP Host', smtpPort: 'Port (465 = SSL)',

@@ -22,10 +22,10 @@
         <div class="spacer"></div>
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
       </div>
-      <el-table :data="rows" v-loading="loading" stripe>
-        <el-table-column prop="peer_id" :label="t('audit.peerId')" min-width="110" />
-        <el-table-column prop="from_peer" :label="t('audit.fromPeer')" min-width="110" />
-        <el-table-column prop="ip" :label="t('audit.ip')" width="130" />
+      <el-table v-resizable :data="rows" v-loading="loading" stripe>
+        <el-table-column prop="peer_id" :label="t('audit.peerId')" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="from_peer" :label="t('audit.fromPeer')" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="ip" :label="t('audit.ip')" width="130" show-overflow-tooltip />
         <el-table-column prop="path" :label="t('audit.path')" min-width="240" show-overflow-tooltip />
         <el-table-column prop="num" :label="t('audit.num')" width="90" />
         <el-table-column :label="t('common.createdAt')" width="160">

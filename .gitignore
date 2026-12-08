@@ -10,5 +10,7 @@ rustdesk-api-master/
 rustdesk-api.zip
 config.yaml
 deploy/raspro
+deploy/raspro-arm64
 deploy/raspro-deploy.zip
+deploy/raspro-deploy-arm64.zip
 *.exe

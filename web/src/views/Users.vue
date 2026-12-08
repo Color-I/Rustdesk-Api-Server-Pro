@@ -13,12 +13,12 @@
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
         <el-button type="primary" @click="openNew">{{ t('common.create') }}</el-button>
       </div>
-      <el-table :data="rows" v-loading="loading" stripe @selection-change="v => selected = v">
+      <el-table v-resizable :data="rows" v-loading="loading" stripe @selection-change="v => selected = v">
         <el-table-column type="selection" width="44" />
         <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="username" :label="t('users.username')" min-width="130" />
-        <el-table-column prop="email" :label="t('users.email')" min-width="150" />
-        <el-table-column prop="note" :label="t('common.note')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="username" :label="t('users.username')" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="email" :label="t('users.email')" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="note" :label="t('common.note')" min-width="90" show-overflow-tooltip />
         <el-table-column :label="t('users.isAdmin')" width="90">
           <template #default="{ row }">
             <el-tag v-if="row.is_admin" type="danger" size="small">{{ t('users.isAdmin') }}</el-tag>
@@ -38,11 +38,13 @@
         <el-table-column :label="t('common.createdAt')" width="160">
           <template #default="{ row }">{{ fmt(row.created_at) }}</template>
         </el-table-column>
-        <el-table-column :label="t('common.actions')" width="210" fixed="right">
+        <el-table-column :label="t('common.actions')" width="200" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="openEdit(row)">{{ t('common.edit') }}</el-button>
-            <el-button size="small" type="warning" @click="resetPwd(row)">{{ t('common.resetPwd') }}</el-button>
-            <el-button size="small" type="danger" @click="del(row)">{{ t('common.delete') }}</el-button>
+            <div class="fixed-right-cell">
+              <el-button link type="primary" size="small" @click="openEdit(row)">{{ t('common.edit') }}</el-button>
+              <el-button link type="warning" size="small" @click="resetPwd(row)">{{ t('common.resetPwd') }}</el-button>
+              <el-button link type="danger" size="small" @click="del(row)">{{ t('common.delete') }}</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>

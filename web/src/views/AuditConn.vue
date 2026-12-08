@@ -23,12 +23,12 @@
         <div class="spacer"></div>
         <el-button @click="doExport">{{ t('common.export') }}</el-button>
       </div>
-      <el-table :data="rows" v-loading="loading" stripe>
-        <el-table-column prop="peer_id" :label="t('audit.peerId')" min-width="110" />
-        <el-table-column :label="t('audit.fromPeer')" min-width="110">
+      <el-table v-resizable :data="rows" v-loading="loading" stripe>
+        <el-table-column prop="peer_id" :label="t('audit.peerId')" min-width="110" show-overflow-tooltip />
+        <el-table-column :label="t('audit.fromPeer')" min-width="110" show-overflow-tooltip>
           <template #default="{ row }">{{ row.from_peer || t('audit.notLogged') }}</template>
         </el-table-column>
-        <el-table-column :label="t('audit.fromName')" min-width="110">
+        <el-table-column :label="t('audit.fromName')" min-width="110" show-overflow-tooltip>
           <template #default="{ row }">{{ row.from_name || t('audit.notLogged') }}</template>
         </el-table-column>
         <el-table-column prop="ip" :label="t('audit.ip')" width="130" />

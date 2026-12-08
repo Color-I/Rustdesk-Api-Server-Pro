@@ -2,7 +2,7 @@
   <div class="layout">
     <aside class="sidebar" :class="{ collapsed: theme.sidebarCollapsed }">
       <div class="brand"><span class="dot"></span><span>Rustdesk Api Server Pro</span></div>
-      <div v-for="item in navItems" :key="item.path" class="nav-item"
+      <div v-for="item in allNav" :key="item.path" class="nav-item"
         :class="{ active: $route.path === item.path }" :title="item.label" @click="$router.push(item.path)">
         <el-icon><component :is="item.icon" /></el-icon>
         <span>{{ item.label }}</span>
@@ -45,6 +45,8 @@
       </div>
     </div>
 
+    <img class="mascot" src="../assets/mascot.png" alt="" />
+
     <div v-if="cmdOpen" class="cmd-search" @click.self="cmdOpen = false">
       <div class="cmd-box">
         <input ref="cmdInput" :placeholder="t('appearance.searchTip')" v-model="cmdQuery" @keydown.esc="cmdOpen = false" @keydown.enter="goFirst" />
@@ -78,7 +80,7 @@ const colors = ['#ec4899', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'
 api.get('/admin/api/me').then(d => { me.value = d }).catch(() => {})
 api.get('/admin/api/dashboard').then(d => { ver.value = d.version || '' }).catch(() => {})
 
-const navItems = computed(() => [
+const allNav = computed(() => [
   { path: '/dashboard', label: t('nav.dashboard'), icon: Odometer },
   { path: '/users', label: t('nav.users'), icon: User, admin: true },
   { path: '/peers', label: t('nav.peers'), icon: Monitor },
@@ -91,7 +93,7 @@ const navItems = computed(() => [
 ].filter(i => !i.admin || me.value.is_admin))
 
 const currentTitle = computed(() => {
-  const item = navItems.value.find(i => i.path === route.path)
+  const item = allNav.value.find(i => i.path === route.path)
   return item ? item.label : ''
 })
 const username = computed(() => me.value.username || '')
@@ -108,8 +110,8 @@ const cmdQuery = ref('')
 const cmdInput = ref(null)
 const filteredNav = computed(() => {
   const q = cmdQuery.value.trim().toLowerCase()
-  if (!q) return navItems.value
-  return navItems.value.filter(i => i.label.toLowerCase().includes(q))
+  if (!q) return allNav.value
+  return allNav.value.filter(i => i.label.toLowerCase().includes(q))
 })
 function go(path) { cmdOpen.value = false; cmdQuery.value = ''; router.push(path) }
 function goFirst() { if (filteredNav.value.length) go(filteredNav.value[0].path) }
