@@ -74,14 +74,6 @@
           <el-input v-model="form.server.key" type="password" show-password :placeholder="t('setup.keyTip')" />
         </el-form-item>
 
-        <el-form-item :label="t('setup.deliverKey')">
-          <div class="sw">
-            <el-switch v-model="form.deliver_key" />
-            <span class="sw-tip">{{ t('setup.deliverKeyTip') }}</span>
-          </div>
-        </el-form-item>
-        <el-alert v-if="!form.deliver_key" :title="t('setup.deliverKeyOff')" type="warning"
-          :closable="false" show-icon style="margin-bottom:14px" />
 
         <div class="btn-row">
           <el-button size="large" @click="step = 1">{{ t('setup.prev') }}</el-button>
@@ -116,8 +108,7 @@ const form = reactive({
     relay_host: '', relay_port: '',
     api_host: '', api_port: '',
     key: ''
-  },
-  deliver_key: true
+  }
 })
 
 function toServer() {
@@ -162,7 +153,6 @@ async function submit() {
         api_host: form.server.api_host.trim(), api_port: form.server.api_port.trim(),
         key: form.server.key.trim()
       },
-      deliver_key: form.deliver_key
     }
     const data = await api.post('/admin/api/setup', payload)
     setToken(data.token)
@@ -188,6 +178,4 @@ async function submit() {
 .hp { display: flex; gap: 10px; width: 100%; }
 .hp .host { flex: 1; }
 .hp .port { width: 130px; flex: none; }
-.sw { display: flex; align-items: center; gap: 12px; }
-.sw-tip { color: var(--text-sub); font-size: 13px; }
 </style>

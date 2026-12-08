@@ -53,10 +53,6 @@ func main() {
 	apply("relay_server", &cfg.RustDesk.RelayServer)
 	apply("api_server", &cfg.RustDesk.APIServer)
 	apply("key", &cfg.RustDesk.Key)
-	// 是否向 Web 客户端返回公钥（"0" 关闭：登录态不触发 secure_tcp，适配开源版 hbbs）
-	if v, _ := db.GetSetting("deliver_key"); v != "" {
-		cfg.RustDesk.DeliverKey = v != "0"
-	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

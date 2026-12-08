@@ -66,8 +66,6 @@ type setupForm struct {
 	RetentionDays string `json:"retention_days"`
 	// EnableRegistration 开放自助注册（可选）
 	EnableRegistration bool `json:"enable_registration"`
-	// DeliverKey 是否在 /api/server-config 中返回服务器公钥（nil 表示沿用默认 true）
-	DeliverKey *bool `json:"deliver_key"`
 }
 
 // hostPort 主机 + 端口拼接；端口留空时只返回主机，绝不在服务端补默认端口。
@@ -136,17 +134,6 @@ func (a *Admin) storeSMTP(m map[string]string) {
 	}
 }
 
-// setDeliverKey 保存「是否向 Web 客户端返回服务器公钥」开关并热更新内存配置。
-// 关闭后 Web 客户端拿到空 key，登录态不再触发 secure_tcp（适配开源版 hbbs）。
-func (a *Admin) setDeliverKey(v bool) {
-	a.Cfg.RustDesk.DeliverKey = v
-	s := "0"
-	if v {
-		s = "1"
-	}
-	_ = a.DB.SetSetting("deliver_key", s)
-}
-
 // Setup POST /admin/api/setup —— 仅空库可调用。
 // 三步向导一次性提交：管理员账户 + 服务器连接信息（端口）+ 可选的邮件/日志设置。
 func (a *Admin) Setup(c *gin.Context) {
@@ -199,10 +186,6 @@ func (a *Admin) Setup(c *gin.Context) {
 	if len(f.SMTP) > 0 {
 		a.storeSMTP(f.SMTP)
 	}
-	if f.DeliverKey != nil {
-		a.setDeliverKey(*f.DeliverKey)
-	}
-
 	hash, err := database.HashPassword(f.Password)
 	if err != nil {
 		errJSON(c, 500, "system error")
@@ -577,7 +560,6 @@ func (a *Admin) GetSettings(c *gin.Context) {
 	}
 	okData(c, gin.H{
 		"rustdesk":           a.Cfg.RustDesk,
-		"deliver_key":        a.Cfg.RustDesk.DeliverKey,
 		"retention_days":     ret,
 		"enable_registration": reg == "1",
 		"smtp":               smtp,
@@ -591,7 +573,6 @@ func (a *Admin) PutSettings(c *gin.Context) {
 		RelayServer        string            `json:"relay_server"`
 		APIServer          string            `json:"api_server"`
 		Key                string            `json:"key"`
-		DeliverKey         *bool             `json:"deliver_key"`
 		RetentionDays      string            `json:"retention_days"`
 		EnableRegistration bool              `json:"enable_registration"`
 		SMTP               map[string]string `json:"smtp"`
@@ -612,9 +593,6 @@ func (a *Admin) PutSettings(c *gin.Context) {
 	}
 	if len(f.SMTP) > 0 {
 		a.storeSMTP(f.SMTP)
-	}
-	if f.DeliverKey != nil {
-		a.setDeliverKey(*f.DeliverKey)
 	}
 	okData(c, gin.H{"rustdesk": a.Cfg.RustDesk})
 }

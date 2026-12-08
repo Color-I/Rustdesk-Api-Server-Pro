@@ -24,16 +24,6 @@ type WebClient struct {
 	WebClientDir string
 }
 
-// deliveredKey 返回给 Web 客户端的公钥。
-// DeliverKey 关闭时返回空串：Web 客户端拿不到 key，登录后不会触发 secure_tcp
-// 安全握手，规避开源版 hbbs 上的「Failed to secure tcp」。
-func (w *WebClient) deliveredKey() string {
-	if !w.Cfg.RustDesk.DeliverKey {
-		return ""
-	}
-	return w.Cfg.RustDesk.Key
-}
-
 // ServerConfig v1：连接信息 + 个人地址簿 peers。
 func (w *WebClient) ServerConfig(c *gin.Context) {
 	u := c.MustGet("curUser").(*model.User)
@@ -49,7 +39,7 @@ func (w *WebClient) ServerConfig(c *gin.Context) {
 	}
 	okJSON(c, gin.H{
 		"id_server": w.Cfg.RustDesk.IDServer,
-		"key":       w.deliveredKey(),
+		"key":       w.Cfg.RustDesk.Key,
 		"peers":     peers,
 	})
 }
@@ -58,7 +48,7 @@ func (w *WebClient) ServerConfig(c *gin.Context) {
 func (w *WebClient) ServerConfigV2(c *gin.Context) {
 	okJSON(c, gin.H{
 		"id_server": w.Cfg.RustDesk.IDServer,
-		"key":       w.deliveredKey(),
+		"key":       w.Cfg.RustDesk.Key,
 	})
 }
 

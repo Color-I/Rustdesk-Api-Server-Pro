@@ -27,14 +27,6 @@
                 <el-button @click="copy(form.key)">{{ t('settings.copy') }}</el-button>
               </template></el-input>
             </el-form-item>
-            <el-form-item :label="t('settings.deliverKey')">
-              <div style="display:flex;align-items:center;gap:12px">
-                <el-switch v-model="form.deliver_key" />
-                <span style="color:var(--text-sub);font-size:13px">{{ t('settings.deliverKeyTip') }}</span>
-              </div>
-            </el-form-item>
-            <el-alert v-if="!form.deliver_key" :title="t('settings.deliverKeyOff')" type="warning"
-              :closable="false" show-icon style="margin-bottom:14px" />
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <el-button @click="runCheck" :loading="checking">{{ t('settings.check') }}</el-button>
             </div>
@@ -91,7 +83,6 @@ const { t } = useI18n()
 const PASS_MASK = '********'
 const form = reactive({
   id_server: '', relay_server: '', api_server: '', key: '',
-  deliver_key: true,
   retention_days: '90', enable_registration: false,
   smtp: { smtp_host: '', smtp_port: '', smtp_user: '', smtp_pass: '', smtp_from: '' }
 })
@@ -114,7 +105,6 @@ onMounted(async () => {
   Object.assign(form, {
     id_server: d.rustdesk?.id_server || '', relay_server: d.rustdesk?.relay_server || '',
     api_server: d.rustdesk?.api_server || '', key: d.rustdesk?.key || '',
-    deliver_key: d.deliver_key !== false,
     retention_days: d.retention_days || '90', enable_registration: !!d.enable_registration
   })
   for (const k of ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_from']) form.smtp[k] = d.smtp?.[k] || ''
@@ -136,7 +126,6 @@ async function save() {
   try {
     const body = {
       id_server: form.id_server, relay_server: form.relay_server, api_server: form.api_server, key: form.key,
-      deliver_key: form.deliver_key,
       retention_days: String(form.retention_days || '0'), enable_registration: form.enable_registration,
       smtp: { ...form.smtp }
     }

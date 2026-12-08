@@ -20,11 +20,6 @@ rustdesk:
   relay_server: ""
   api_server: ""
   key: ""
-  # 是否在 /api/server-config 中向 Web 客户端返回公钥（安装向导 / 设置页均可改，存数据库）
-  #   true ：返回公钥；Web 客户端登录后走 secure_tcp 安全握手，需要 hbbs 支持签名 ID/token（RustDesk Pro）
-  #   false：返回空 key，登录态也不再触发 secure_tcp —— 开源版 hbbs 用它规避「Failed to secure tcp」
-  #          注意：桌面/手机客户端用本地配置，不受此开关影响；hbbs 若以 -k 启动，关闭后 Web 客户端会连不上，需同步去掉 -k
-  deliver_key: true
 
 security:
   login_max_attempts: 10

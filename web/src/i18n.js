@@ -55,9 +55,6 @@ export const messages = {
       apiServer: 'API 服务器', key: '服务器公钥（可选）', keyTip: 'hbbs 以 -k 启动时填写',
       port: '端口',
       needIdServer: '请填写 ID 服务器地址与端口', needApiServer: '请填写 API 服务器地址与端口',
-      deliverKey: '向 Web 客户端提供公钥',
-      deliverKeyTip: '仅影响 /api/server-config 返回的 key，不影响桌面/手机客户端',
-      deliverKeyOff: '已关闭：Web 客户端读到的 key 为空，登录后不再触发 secure_tcp 安全握手（规避开源 hbbs 的验证失败）。桌面/手机客户端用本地配置，不受此开关影响，需要你自行清空其 key；若 hbbs 以 -k 启动，需同步去掉 -k。'
     },
     dash: {
       users: '用户数', peers: '设备总数', online: '在线设备', todayConns: '今日连接审计',
@@ -111,9 +108,6 @@ export const messages = {
       copy: '复制', copied: '已复制', copyFail: '复制失败',
       scopeNote: '以上地址仅用于本页展示、复制与「连接自检」，不会推送到桌面/手机客户端。唯一对外读取它们的是官方 Web 客户端接口 /api/server-config（返回 id_server 与 key）。',
       check: '连接自检', advanced: '高级设置',
-      deliverKey: '向 Web 客户端提供公钥',
-      deliverKeyTip: '仅影响 /api/server-config 返回的 key，不影响桌面/手机客户端',
-      deliverKeyOff: '已关闭：Web 客户端读到的 key 为空，登录后不再触发 secure_tcp 安全握手（规避开源 hbbs 的验证失败）。桌面/手机客户端用本地配置，不受此开关影响，需要你自行清空其 key；若 hbbs 以 -k 启动，需同步去掉 -k。',
       smtpStep1: '服务器', smtpStep2: '账号', smtpStep3: '发件人'
     },
     auto: { refresh: '自动刷新（30 秒）' },
@@ -171,9 +165,6 @@ export const messages = {
       apiServer: 'API Server', key: 'Server public key (optional)', keyTip: 'Fill when hbbs starts with -k',
       port: 'Port',
       needIdServer: 'ID server host and port are required', needApiServer: 'API server host and port are required',
-      deliverKey: 'Expose public key to the web client',
-      deliverKeyTip: 'Only affects the key returned by /api/server-config; desktop and mobile clients are untouched',
-      deliverKeyOff: 'Off: the web client receives an empty key and skips the secure_tcp handshake (works around open-source hbbs). Desktop and mobile clients keep their local config and are unaffected — clear their local key yourself, and drop -k from hbbs if it was used.'
     },
     dash: {
       users: 'Users', peers: 'Devices', online: 'Online devices', todayConns: "Today's connections",
@@ -227,9 +218,6 @@ export const messages = {
       copy: 'Copy', copied: 'Copied', copyFail: 'Copy failed',
       scopeNote: 'These values are only for display, copy and the health check. Nothing is pushed to desktop or mobile clients — the only consumer is the official web client endpoint /api/server-config (returns id_server and key).',
       check: 'Health check', advanced: 'Advanced',
-      deliverKey: 'Expose public key to the web client',
-      deliverKeyTip: 'Only affects the key returned by /api/server-config; desktop and mobile clients are untouched',
-      deliverKeyOff: 'Off: the web client receives an empty key and skips the secure_tcp handshake (works around open-source hbbs). Desktop and mobile clients keep their local config and are unaffected — clear their local key yourself, and drop -k from hbbs if it was used.',
       smtpStep1: 'Server', smtpStep2: 'Account', smtpStep3: 'Sender'
     },
     auto: { refresh: 'Auto refresh (30s)' },
