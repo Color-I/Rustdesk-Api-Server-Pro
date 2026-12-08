@@ -84,6 +84,9 @@ func New(d Deps) *gin.Engine {
 		sec2.POST("/server-config-v2", wc.ServerConfigV2)
 	}
 	wc.StaticMount(g)
+	// 自建 web client 启动前的默认连接信息注入（路径放在 /webclient 之外，
+	// 避免与 g.Static 的 catch-all 路由冲突）
+	g.GET("/webclient-config.js", wc.ConfigScript)
 
 	ab := &api.Ab{DB: db}
 	{

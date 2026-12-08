@@ -93,6 +93,23 @@ RustDesk 客户端 → ID/中继服务器：
 
 公网访问：放行 21114（API），hbbs/hbbr 的 21115-21119 照常映射。
 
+### 🌐 Web 客户端（浏览器里控制，可选）
+
+浏览器不能直连 RustDesk 的私有 TCP 协议，必须在浏览器里跑官方 Web 客户端（Flutter + WASM），它通过 hbbs 的 **WebSocket 21118/21119** 通信，服务器地址从本地存储的 `custom-rendezvous-server` 读取。
+
+启用步骤：
+
+1. 把官方 Web 客户端产物放到 `data/webclient/`（`index.html`、`main.dart.js`、`js/`、`libs/`、`assets-*`、`libopus.js/.wasm`、`ffmpeg*.js/.wasm`、`favicon.svg`、`manifest.json`、`icons/`）；
+2. 在其 `index.html` 的 `<base>` 之前加一行：`<script src="/webclient-config.js"></script>`；
+3. 重启服务，访问 `http://<服务器IP>:21114/webclient/`。
+
+`/webclient-config.js` 由本服务端生成，会把管理台里配置的 ID 服务器、API 地址、公钥写进浏览器本地存储（**仅在本地未设置时写入**，用户在客户端里改过就不覆盖）。
+
+注意事项：
+- hbbs 必须监听 21118（ws）/ 21119（wss），你服务器上这两个端口默认是开的；
+- **公网必须上 HTTPS**：HTTPS 页面不允许连 `ws://`，也不允许跨协议调 `http://` 的 API；`127.0.0.1` 除外；
+- 官方前端产物未入库（`data/` 被 gitignore），需自行获取，分发前请确认其授权条款。
+
 ---
 
 ## 🧩 三、功能

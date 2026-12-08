@@ -2,6 +2,8 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 
@@ -13,6 +15,21 @@ import (
 )
 
 func jsonUnmarshal(b []byte, v interface{}) { _ = json.Unmarshal(b, v) }
+
+// ConfigScript GET /webclient-config.js
+// 自建 Web 客户端启动前注入默认连接信息：官方前端从 localStorage 读
+// custom-rendezvous-server / api-server / key，这里只在「本地尚未设置」时写入，
+// 用户在客户端里手动改过就不会被覆盖。
+func (w *WebClient) ConfigScript(c *gin.Context) {
+	quote := func(v string) string {
+		b, _ := json.Marshal(v)
+		return string(b)
+	}
+	script := fmt.Sprintf(`(function(){try{var d={"custom-rendezvous-server":%s,"api-server":%s,"key":%s};for(var k in d){if(d[k]&&!localStorage.getItem(k)){localStorage.setItem(k,d[k]);}}}catch(e){}})();`,
+		quote(w.Cfg.RustDesk.IDServer), quote(w.Cfg.RustDesk.APIServer), quote(w.Cfg.RustDesk.Key))
+	c.Header("Cache-Control", "no-store")
+	c.Data(http.StatusOK, "application/javascript; charset=utf-8", []byte(script))
+}
 
 // WebClient Web 客户端支持：
 // server-config 向官方 Web 客户端提供连接信息；静态托管 data/webclient/ 目录。
