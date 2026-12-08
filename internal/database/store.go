@@ -340,10 +340,58 @@ func (db *DB) UpdateUserPassword(id uint, hash string) error {
 }
 
 func (db *DB) DeleteUser(id uint) error {
+	// 先解除该用户名下设备的归属，避免产生指向不存在用户的孤儿设备
+	if _, err := db.Exec(`UPDATE peers SET user_id=0 WHERE user_id=?`, id); err != nil {
+		return err
+	}
 	if _, err := db.Exec(`DELETE FROM users WHERE id=?`, id); err != nil {
 		return err
 	}
 	_, err := db.Exec(`DELETE FROM user_tokens WHERE user_id=?`, id)
+	return err
+}
+
+// CountPeersByUserIDs 批量统计每个用户的设备数，用于用户列表展示。
+func (db *DB) CountPeersByUserIDs() (map[uint]int, error) {
+	rows, err := db.Query(`SELECT user_id, COUNT(*) FROM peers WHERE user_id>0 GROUP BY user_id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make(map[uint]int)
+	for rows.Next() {
+		var uid uint
+		var n int
+		if err := rows.Scan(&uid, &n); err != nil {
+			return nil, err
+		}
+		out[uid] = n
+	}
+	return out, rows.Err()
+}
+
+// ListPeersByOwner 列出指定用户名下的设备（用户管理展开用）。
+func (db *DB) ListPeersByOwner(userID uint) ([]*model.Peer, error) {
+	rows, err := db.Query(`SELECT id_str,hostname,os,last_online,last_online_ip
+		FROM peers WHERE user_id=? ORDER BY last_online DESC`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []*model.Peer{}
+	for rows.Next() {
+		p := &model.Peer{}
+		if err := rows.Scan(&p.PeerID, &p.Hostname, &p.Os, &p.LastOnline, &p.LastOnlineIP); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
+// UpdatePeerOwner 显式设置设备归属用户（userID=0 表示解绑）。
+func (db *DB) UpdatePeerOwner(idStr string, userID uint) error {
+	_, err := db.Exec(`UPDATE peers SET user_id=?, updated_at=? WHERE id_str=?`, userID, now(), idStr)
 	return err
 }
 

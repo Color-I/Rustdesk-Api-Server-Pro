@@ -18,6 +18,13 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
+        <el-table-column :label="t('users.devices')" width="110">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="showDevices(row)">
+              {{ row.peer_count || 0 }} {{ t('users.devices') }}
+            </el-button>
+          </template>
+        </el-table-column>
         <el-table-column :label="t('common.status')" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
@@ -66,6 +73,24 @@
         <el-button type="primary" @click="save">{{ t('common.save') }}</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="deviceDialog" :title="deviceOwner + ' · ' + t('users.devices')" width="640px">
+      <el-table :data="deviceRows" v-loading="deviceLoading" stripe size="small" max-height="420">
+        <el-table-column prop="id" :label="t('peers.peerId')" min-width="130" />
+        <el-table-column prop="hostname" :label="t('peers.hostname')" min-width="140" />
+        <el-table-column prop="os" :label="t('peers.os')" width="110" />
+        <el-table-column :label="t('common.status')" width="90">
+          <template #default="{ row }">
+            <el-tag :type="row.last_online_time && Date.now()/1000 - row.last_online_time < 180 ? 'success' : 'info'" size="small">
+              {{ row.last_online_time && Date.now()/1000 - row.last_online_time < 180 ? t('status.online') : t('status.offline') }}
+            </el-tag>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button @click="deviceDialog = false">{{ t('common.close') }}</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -85,6 +110,22 @@ const loading = ref(false)
 const dialog = ref(false)
 const editId = ref(0)
 const form = reactive({ username: '', email: '', password: '', statusBool: true })
+
+const deviceDialog = ref(false)
+const deviceRows = ref([])
+const deviceLoading = ref(false)
+const deviceOwner = ref('')
+async function showDevices(row) {
+  deviceOwner.value = row.username
+  deviceDialog.value = true
+  deviceLoading.value = true
+  try {
+    const data = await api.get(`/admin/api/users/${row.id}/peers`)
+    deviceRows.value = data.list || []
+  } finally {
+    deviceLoading.value = false
+  }
+}
 
 function fmt(ts) {
   return ts ? new Date(ts * 1000).toLocaleString() : '-'

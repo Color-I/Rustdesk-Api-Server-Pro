@@ -9,7 +9,7 @@ export const messages = {
       create: '新建', edit: '编辑', delete: '删除', save: '保存',
       actions: '操作', loading: '加载中……', logout: '退出登录',
       resetPwd: '重置密码', status: '状态', createdAt: '创建时间', note: '备注',
-      total: '共 {n} 条', success: '操作成功', failed: '操作失败'
+      total: '共 {n} 条', success: '操作成功', failed: '操作失败', close: '关闭'
     },
     status: { enabled: '正常', disabled: '已禁用', online: '在线', offline: '离线' },
     nav: {
@@ -49,14 +49,14 @@ export const messages = {
       idServer: 'ID 服务器', relayServer: '中继服务器', apiServer: 'API 服务器', key: '公钥'
     },
     users: {
-      title: '用户管理', username: '用户名', email: '邮箱', isAdmin: '管理员',
+      title: '用户管理', username: '用户名', email: '邮箱', isAdmin: '管理员', devices: '设备',
       newTitle: '新建用户', pwdTip: '密码至少 6 位，留空表示不修改',
-      delConfirm: '确定删除用户 {name} 吗？其登录令牌将一并吊销。',
+      delConfirm: '确定删除用户 {name} 吗？其登录令牌将一并吊销，名下设备将变为未分配。',
       cannotDelSelf: '不能删除当前登录账户'
     },
     peers: {
       title: '设备管理', peerId: '设备 ID', hostname: '主机名', os: '系统',
-      username: '系统用户', version: '客户端版本', owner: '归属用户',
+      username: '系统用户', version: '客户端版本', owner: '归属用户', unassigned: '未分配',
       lastOnline: '最后在线', ip: 'IP', delConfirm: '确定删除设备 {id} 吗？'
     },
     audit: {
@@ -84,7 +84,7 @@ export const messages = {
       create: 'Create', edit: 'Edit', delete: 'Delete', save: 'Save',
       actions: 'Actions', loading: 'Loading…', logout: 'Sign out',
       resetPwd: 'Reset password', status: 'Status', createdAt: 'Created at', note: 'Note',
-      total: '{n} records', success: 'Success', failed: 'Failed'
+      total: '{n} records', success: 'Success', failed: 'Failed', close: 'Close'
     },
     status: { enabled: 'Enabled', disabled: 'Disabled', online: 'Online', offline: 'Offline' },
     nav: {
@@ -124,14 +124,14 @@ export const messages = {
       idServer: 'ID Server', relayServer: 'Relay Server', apiServer: 'API Server', key: 'Public Key'
     },
     users: {
-      title: 'User Management', username: 'Username', email: 'Email', isAdmin: 'Admin',
+      title: 'User Management', username: 'Username', email: 'Email', isAdmin: 'Admin', devices: 'Devices',
       newTitle: 'Create User', pwdTip: 'Min 6 chars; leave empty to keep unchanged',
-      delConfirm: 'Delete user {name}? All tokens will be revoked.',
+      delConfirm: 'Delete user {name}? Tokens will be revoked and devices unassigned.',
       cannotDelSelf: 'Cannot delete current account'
     },
     peers: {
       title: 'Device Management', peerId: 'Device ID', hostname: 'Hostname', os: 'OS',
-      username: 'OS User', version: 'Client Version', owner: 'Owner',
+      username: 'OS User', version: 'Client Version', owner: 'Owner', unassigned: 'Unassigned',
       lastOnline: 'Last Online', ip: 'IP', delConfirm: 'Delete device {id}?'
     },
     audit: {

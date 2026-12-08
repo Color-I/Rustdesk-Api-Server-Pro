@@ -14,8 +14,12 @@
         <el-table-column prop="os" :label="t('peers.os')" width="110" />
         <el-table-column prop="username" :label="t('peers.username')" min-width="110" />
         <el-table-column prop="version" :label="t('peers.version')" width="100" />
-        <el-table-column prop="user_id" :label="t('peers.owner')" width="90">
-          <template #default="{ row }">{{ row.user_id || '-' }}</template>
+        <el-table-column :label="t('peers.owner')" width="130">
+          <template #default="{ row }">
+            <el-button link type="primary" size="small" @click="openOwner(row)">
+              {{ ownerName(row.user_id) }}
+            </el-button>
+          </template>
         </el-table-column>
         <el-table-column :label="t('common.status')" width="90">
           <template #default="{ row }">
@@ -55,6 +59,17 @@
         <el-button type="primary" @click="confirmAssign">{{ t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="ownerVisible" :title="t('peers.owner') + ' · ' + ownerPeerId" width="400px">
+      <el-select v-model="ownerUserID" style="width:100%" filterable :placeholder="t('peers.unassigned')">
+        <el-option :label="t('peers.unassigned')" :value="0" />
+        <el-option v-for="u in users" :key="u.id" :label="u.username" :value="u.id" />
+      </el-select>
+      <template #footer>
+        <el-button @click="ownerVisible = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="confirmOwner">{{ t('common.confirm') }}</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -74,6 +89,27 @@ const loading = ref(false)
 const autoRefresh = ref(false)
 let timer = null
 const groups = ref([])
+const users = ref([])
+const ownerVisible = ref(false)
+const ownerPeerId = ref('')
+const ownerUserID = ref(0)
+
+function ownerName(id) {
+  if (!id) return t('peers.unassigned')
+  const u = users.value.find(x => x.id === id)
+  return u ? u.username : String(id)
+}
+function openOwner(row) {
+  ownerPeerId.value = row.id
+  ownerUserID.value = row.user_id || 0
+  ownerVisible.value = true
+}
+async function confirmOwner() {
+  await api.put(`/admin/api/peers/${ownerPeerId.value}/owner`, { user_id: ownerUserID.value })
+  ownerVisible.value = false
+  ElMessage.success(t('common.success'))
+  load()
+}
 
 function groupName(id) {
   if (!id) return t('groups.noGroup')
@@ -143,5 +179,6 @@ async function del(row) {
 }
 
 api.get('/admin/api/device-groups').then(d => { groups.value = d.list || [] }).catch(() => {})
+api.get('/admin/api/users?page=1&page_size=1000').then(d => { users.value = d.list || [] }).catch(() => {})
 onMounted(load)
 </script>

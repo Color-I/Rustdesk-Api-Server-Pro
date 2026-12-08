@@ -169,17 +169,20 @@ func (a *Admin) Users(c *gin.Context) {
 		errJSON(c, 500, "system error")
 		return
 	}
+	counts, _ := a.DB.CountPeersByUserIDs()
 	type row struct {
 		ID        uint   `json:"id"`
 		Username  string `json:"username"`
 		Email     string `json:"email"`
+		Note      string `json:"note"`
 		Status    int    `json:"status"`
 		IsAdmin   bool   `json:"is_admin"`
+		PeerCount int    `json:"peer_count"`
 		CreatedAt int64  `json:"created_at"`
 	}
 	data := make([]row, 0, len(users))
 	for _, u := range users {
-		data = append(data, row{u.ID, u.Username, u.Email, u.Status, u.IsAdmin == 1, u.CreatedAt})
+		data = append(data, row{u.ID, u.Username, u.Email, u.Note, u.Status, u.IsAdmin == 1, counts[u.ID], u.CreatedAt})
 	}
 	okData(c, gin.H{"total": total, "list": data})
 }
@@ -319,6 +322,40 @@ func (a *Admin) UpdatePeerNote(c *gin.Context) {
 func (a *Admin) DeletePeer(c *gin.Context) {
 	if err := a.DB.DeletePeer(c.Param("id")); err != nil {
 		errJSON(c, 500, "delete failed")
+		return
+	}
+	okData(c, nil)
+}
+
+// UserPeers GET /admin/api/users/:id/peers —— 列出指定用户名下的设备。
+func (a *Admin) UserPeers(c *gin.Context) {
+	uid := uint(atoiOr(c.Param("id"), 0))
+	list, err := a.DB.ListPeersByOwner(uid)
+	if err != nil {
+		errJSON(c, 500, "system error")
+		return
+	}
+	okData(c, gin.H{"list": list})
+}
+
+// UpdatePeerOwner PUT /admin/api/peers/:id/owner {user_id}（:id 为设备 ID 字符串，user_id=0 解绑）
+func (a *Admin) UpdatePeerOwner(c *gin.Context) {
+	f := &struct {
+		UserID uint `json:"user_id"`
+	}{}
+	if err := c.ShouldBindJSON(f); err != nil {
+		errJSON(c, 400, "params error")
+		return
+	}
+	if f.UserID != 0 {
+		u, err := a.DB.GetUserByID(f.UserID)
+		if err != nil || u == nil {
+			errJSON(c, 400, "用户不存在")
+			return
+		}
+	}
+	if err := a.DB.UpdatePeerOwner(c.Param("id"), f.UserID); err != nil {
+		errJSON(c, 500, "update failed")
 		return
 	}
 	okData(c, nil)
