@@ -45,7 +45,7 @@
       </div>
     </div>
 
-    <img class="mascot" src="../assets/mascot.png" alt="" />
+    <Mascot />
 
     <div v-if="cmdOpen" class="cmd-search" @click.self="cmdOpen = false">
       <div class="cmd-box">
@@ -69,6 +69,7 @@ import {
 import { api, clearToken } from '../api'
 import { switchLang } from '../i18n'
 import { theme, toggleMode, setAccent, toggleSidebar } from '../theme'
+import Mascot from '../components/Mascot.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()

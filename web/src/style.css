@@ -20,11 +20,15 @@ html, body, #app {
   font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-/* 二次元背景：固定铺满 + 柔和渐变兜底 */
+/* 二次元背景：铺满 + 柔和渐变兜底。
+   注意：这里不能用 background-attachment: fixed —— 它会让浏览器在每次
+   重绘时重新解析整屏背景，而页面上方叠了大量 backdrop-filter 卡片，
+   两者叠加就是"刷新闪一下 / 隔几秒闪一下"的主要来源。
+   页面本身是 100vh 内滚动（body 不滚动），去掉 fixed 视觉上没有差别。 */
 body {
   background:
     linear-gradient(160deg, rgba(236, 72, 153, .10) 0%, rgba(139, 92, 246, .14) 100%),
-    url('./assets/bg.jpg') center / cover no-repeat fixed,
+    url('./assets/bg.jpg') center / cover no-repeat,
     linear-gradient(160deg, #fbe3ef 0%, #e6e0fa 100%);
   color: var(--text-main);
 }
@@ -156,6 +160,8 @@ body {
   flex: 1;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  /* 预留滚动条槽位：页面高度变化时不会因为滚动条出现/消失而横向抖一下 */
+  scrollbar-gutter: stable;
 }
 
 /* ===== 仪表盘 ===== */
@@ -176,11 +182,14 @@ body {
   box-shadow: var(--glass-shadow);
   position: relative;
   overflow: hidden;
-  transition: transform .2s, box-shadow .2s;
+  /* 注意：这里刻意不用 transform 做悬浮上浮。
+     卡片本身带 backdrop-filter，位移会让浏览器每帧重算背后的模糊，
+     鼠标扫过时看起来像在闪。改用背景/阴影变化，观感相同但零重绘。 */
+  transition: background .2s, box-shadow .2s;
 }
 
 .stat-card:hover {
-  transform: translateY(-3px);
+  background: var(--glass-strong);
   box-shadow: 0 12px 36px rgba(168, 85, 247, .22);
 }
 
@@ -249,6 +258,16 @@ body {
 }
 
 .el-table .el-table__inner-wrapper::before { display: none; }
+
+/* 加载遮罩：默认是 90% 白，一次请求就把整块表格刷白，观感就是"闪一下"。
+   压到很淡的一层，保留"有请求在跑"的提示即可。 */
+.el-loading-mask {
+  background-color: rgba(255, 255, 255, .28) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity .15s;
+}
+html.dark .el-loading-mask { background-color: rgba(20, 18, 31, .38) !important; }
 
 /* 输入框 */
 .el-input__wrapper,
@@ -341,7 +360,7 @@ html.dark {
 html.dark body {
   background:
     linear-gradient(160deg, rgba(236, 72, 153, .08) 0%, rgba(139, 92, 246, .12) 100%),
-    url('./assets/bg.jpg') center / cover no-repeat fixed,
+    url('./assets/bg.jpg') center / cover no-repeat,
     #14121f;
   color: var(--text-main);
 }
@@ -387,31 +406,7 @@ html.dark .el-table__cell, html.dark .el-descriptions__label { color: var(--text
 .toolbar .el-button + .el-button { margin-left: 0; }
 
 /* ===== 右下角二次元看板娘 ===== */
-.mascot {
-  position: fixed;
-  right: 8px;
-  bottom: 0;
-  height: 46vh;
-  max-height: 420px;
-  min-height: 240px;
-  width: auto;
-  z-index: 100;
-  pointer-events: none;
-  user-select: none;
-  /* 提升为独立合成层：transform 动画不再触发整页重绘，消除滚动到底部的闪烁 */
-  will-change: transform;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  animation: mascot-float 5s ease-in-out infinite;
-}
-/* 用 translate3d 走 GPU，避免 drop-shadow 逐帧重算；阴影改为静态 text-shadow 无关的轻量投影 */
-@keyframes mascot-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -8px, 0); }
-}
-html.dark .mascot { opacity: .78; }
-@media (max-width: 1100px) { .mascot { height: 34vh; opacity: .7; } }
-@media (max-width: 768px) { .mascot { display: none; } }
+/* 样式与结构已抽到 components/Mascot.vue（静态、不做无限动画），此处不再定义。 */
 
 /* ===== 表格操作列：按钮紧凑对齐、不换行 ===== */
 .el-table .cell { white-space: nowrap; }

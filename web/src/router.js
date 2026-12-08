@@ -28,26 +28,35 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach(async (to) => {
-  // 查询初始化状态（接口异常按已初始化处理，走登录页）
-  let initialized = true
+// 初始化状态在本次会话内只查一次。
+// 之前每次路由跳转都打一遍 /admin/api/setup/status，导航要等网络返回，
+// 表现为「切页面时先白一下再出来」。
+let initialized = null
+
+async function checkInitialized() {
+  if (initialized !== null) return initialized
   try {
     const st = await fetch('/admin/api/setup/status').then(r => r.json())
     initialized = st?.data?.initialized !== false
-  } catch { /* 忽略 */ }
+  } catch {
+    initialized = true
+  }
+  return initialized
+}
 
-  if (to.path === '/setup') {
-    // 已初始化还访问安装页 → 回登录页
-    return initialized ? { path: '/login' } : true
+router.beforeEach(async (to) => {
+  const authed = !!getToken()
+
+  // 已登录：直接放行，不做任何网络请求（登录态下的页面跳转必须瞬时完成）
+  if (authed) {
+    return to.path === '/setup' ? { path: '/dashboard' } : true
   }
-  if (to.meta.bare) {
-    // 免鉴权页（如 /login）：系统未初始化时统一引导到安装向导
-    return initialized ? true : { path: '/setup' }
-  }
-  if (!getToken()) {
-    return initialized ? { path: '/login' } : { path: '/setup' }
-  }
-  return true
+
+  // 未登录：只在免鉴权页（登录/安装）判断一次系统是否已初始化
+  const ok = await checkInitialized()
+  if (to.path === '/setup') return ok ? { path: '/login' } : true
+  if (to.meta.bare) return ok ? true : { path: '/setup' }
+  return ok ? { path: '/login' } : { path: '/setup' }
 })
 
 export default router

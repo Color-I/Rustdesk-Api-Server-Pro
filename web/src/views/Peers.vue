@@ -116,7 +116,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown } from '@element-plus/icons-vue'
@@ -143,10 +143,11 @@ function groupName(id) { if (!id) return t('groups.noGroup'); const g = groups.v
 function ownerName(id) { if (!id) return t('peers.unassigned'); const u = users.value.find(x => x.id === id); return u ? u.username : id }
 function online(row) { return row.last_online_time > 0 && Date.now() / 1000 - row.last_online_time < 180 }
 function fmt(ts) { return ts > 0 ? new Date(ts * 1000).toLocaleString() : '-' }
-function toggleAuto(on) { if (timer) clearInterval(timer); timer = on ? setInterval(load, 30000) : null }
+// 自动刷新走静默模式：不显示 loading 遮罩，否则每 30 秒整张表会闪一下
+function toggleAuto(on) { if (timer) clearInterval(timer); timer = on ? setInterval(loadSilent, 30000) : null }
 
-async function load() {
-  loading.value = true
+async function loadData(silent) {
+  if (!silent) loading.value = true
   try {
     const p = new URLSearchParams({ page: page.value, page_size: pageSize, keyword: keyword.value })
     if (filterUser.value) p.set('user_id', filterUser.value)
@@ -154,8 +155,10 @@ async function load() {
     if (filterOnline.value !== null && filterOnline.value !== '') p.set('online', filterOnline.value)
     const data = await api.get(`/admin/api/peers?${p}`)
     rows.value = data.list || []; total.value = data.total || 0
-  } finally { loading.value = false }
+  } finally { if (!silent) loading.value = false }
 }
+function load() { return loadData(false) }
+function loadSilent() { return loadData(true) }
 function openDetail(row) { detail.value = { ...row }; detailVisible.value = true }
 function editNote(row) {
   ElMessageBox.prompt(t('common.note'), row.id, { inputValue: row.note || '' }).then(async ({ value }) => {
@@ -208,6 +211,7 @@ onMounted(() => {
   api.get('/admin/api/device-groups').then(d => { groups.value = d.list || [] }).catch(() => {})
   api.get('/admin/api/users?page=1&page_size=100000').then(d => { users.value = d.list || [] }).catch(() => {})
 })
+onBeforeUnmount(() => { if (timer) clearInterval(timer); timer = null })
 </script>
 
 <style scoped>

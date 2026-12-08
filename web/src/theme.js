@@ -11,7 +11,10 @@ export const theme = reactive({
 
 function apply() {
   const root = document.documentElement
-  root.classList.toggle('dark', theme.mode === 'dark')
+  const dark = theme.mode === 'dark'
+  root.classList.toggle('dark', dark)
+  // 让滚动条、表单原生控件跟随主题，避免深色下出现白色滚动条闪烁
+  root.style.colorScheme = dark ? 'dark' : 'light'
   root.style.setProperty('--brand', theme.accent)
   localStorage.setItem('raspro_theme', theme.mode)
   localStorage.setItem('raspro_color', theme.accent)

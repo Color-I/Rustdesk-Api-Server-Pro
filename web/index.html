@@ -4,6 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rustdesk Api Server Pro</title>
+  <script>
+    /* 首屏前应用主题：必须在样式/脚本加载之前执行，否则刷新时会先按浅色画一帧、
+       再由 JS 切成深色，看起来就是"刷新闪一下"。内联执行 = 零延迟。 */
+    (function () {
+      try {
+        var root = document.documentElement;
+        var lang = localStorage.getItem('raspro_lang');
+        if (lang) root.lang = lang;
+        if (localStorage.getItem('raspro_theme') === 'dark') {
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
+        }
+        var accent = localStorage.getItem('raspro_color');
+        if (accent) root.style.setProperty('--brand', accent);
+      } catch (e) { /* 隐私模式下忽略 */ }
+    })();
+  </script>
+  <style>
+    /* 首屏底色：样式表与脚本未就绪时也不出现白屏 */
+    html { background: #fbe3ef; }
+    html.dark { background: #14121f; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    #app { min-height: 100vh; }
+  </style>
 </head>
 <body>
   <div id="app"></div>
