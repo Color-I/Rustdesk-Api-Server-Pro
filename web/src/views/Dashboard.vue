@@ -108,10 +108,28 @@ const statCards = computed(() => [
 
 const trendOption = computed(() => ({
   tooltip: { trigger: 'axis' },
-  legend: { data: [t('dash.conns'), t('dash.logins'), t('dash.files')] },
-  grid: { left: 40, right: 20, top: 40, bottom: 30 },
-  xAxis: { type: 'category', data: trend.value.dates || [] },
-  yAxis: { type: 'value', minInterval: 1 },
+  // 图例显式钉在顶部：不指定位置时会被 ECharts 摆到绘图区下方，
+  // 跟 X 轴日期标签叠在一起（窄卡片上尤其明显）。
+  legend: {
+    top: 0, left: 'center', itemWidth: 14, itemHeight: 8,
+    textStyle: { fontSize: 12 }
+  },
+  // containLabel 让坐标轴文字也算进绘图区内，避免贴边溢出
+  grid: { left: 8, right: 16, top: 48, bottom: 14, containLabel: true },
+  xAxis: {
+    type: 'category',
+    boundaryGap: false,
+    data: trend.value.dates || [],
+    // 只显示 MM-DD，日期多时自动隐藏重叠标签
+    axisLabel: { fontSize: 11, hideOverlap: true, formatter: v => String(v).slice(5) },
+    axisTick: { show: false }
+  },
+  yAxis: {
+    type: 'value',
+    minInterval: 1,
+    axisLabel: { fontSize: 11 },
+    splitLine: { lineStyle: { opacity: .35 } }
+  },
   series: [
     { name: t('dash.conns'), type: 'line', smooth: true, data: trend.value.conns || [], itemStyle: { color: palette[0] }, areaStyle: { opacity: .1 } },
     { name: t('dash.logins'), type: 'line', smooth: true, data: trend.value.logins || [], itemStyle: { color: palette[1] }, areaStyle: { opacity: .1 } },
